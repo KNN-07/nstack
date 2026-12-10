@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="nstack: agent skills from first read to merged PR">
+<defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#11171b" stroke-width="1"/></pattern></defs>
+<rect width="1280" height="320" fill="#080a0e"/>
+<rect x="40" y="0" width="1200" height="320" fill="url(#g)"/>
+<g stroke="#283336" stroke-width="1"><path d="M40 0V320M1240 0V320M40 56H1240M40 264H1240"/></g>
+<rect x="41" y="1" width="1198" height="55" fill="#1a2127"/>
+<text x="72" y="34" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="500" letter-spacing=".9" fill="#c26157">[ Harness-Agnostic Agent Skills ]</text>
+<text x="1208" y="34" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#a1a5a9">Claude Code · Codex · Cursor · T3 Code</text>
+<g transform="translate(80 114) scale(3.4)"><path d="M1.5 15V1.5h2.8l7.6 9.6V1.5h2.6" fill="none" stroke="#eef0f2" stroke-width="2.2" stroke-linejoin="round"/><rect x="17" y="11" width="5.5" height="4" fill="#c26157"/></g>
+<text x="176" y="166" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="68" font-weight="500" letter-spacing="-2" fill="#eef0f2">nstack</text>
+<text x="80" y="222" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="24" letter-spacing="-.5" fill="#a1a5a9">Rigorous agent work, from first read to merged PR.</text>
+<text x="72" y="297" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#a1a5a9">[ <tspan fill="#c26157">28</tspan> skills, <tspan fill="#c26157">12</tspan> playbooks, <tspan fill="#c26157">4</tspan> profiles, MIT ]</text>
+<g transform="translate(1208 297)" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#a1a5a9" text-anchor="end"><text>route › design › build › prove › review › PR › land</text></g>
+</svg>

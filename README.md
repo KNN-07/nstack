@@ -1,3 +1,21 @@
+<p align="center"><a href="https://knn-07.github.io/nstack/"><img src="docs/banner.svg" alt="nstack: rigorous agent work, from first read to merged PR" width="100%"></a></p>
+
+<p align="center">
+<a href="https://knn-07.github.io/nstack/"><img alt="Guide" src="https://img.shields.io/badge/guide-knn--07.github.io%2Fnstack-c26157?style=flat-square&labelColor=1a2127"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/KNN-07/nstack?style=flat-square&color=c26157&labelColor=1a2127"></a>
+<img alt="28 skills" src="https://img.shields.io/badge/skills-28-eef0f2?style=flat-square&labelColor=1a2127">
+<img alt="12 playbooks" src="https://img.shields.io/badge/playbooks-12-eef0f2?style=flat-square&labelColor=1a2127">
+<img alt="4 profiles" src="https://img.shields.io/badge/profiles-4-eef0f2?style=flat-square&labelColor=1a2127">
+<a href="https://github.com/KNN-07/nstack/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/KNN-07/nstack?style=flat-square&color=eef0f2&labelColor=1a2127"></a>
+</p>
+
+<p align="center">
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-supported-283336?style=flat-square&logo=claude&logoColor=D97757&labelColor=1a2127">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-supported-283336?style=flat-square&labelColor=1a2127">
+<img alt="Cursor" src="https://img.shields.io/badge/Cursor-supported-283336?style=flat-square&logo=cursor&logoColor=eef0f2&labelColor=1a2127">
+<img alt="T3 Code" src="https://img.shields.io/badge/T3_Code-supported-283336?style=flat-square&labelColor=1a2127">
+</p>
+
 # nstack
 
 Agent skills for rigorous engineering, from the first read of the code to a merged pull request. nstack merges two skill sets:

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nstack: agent skills from first read to merged PR</title>
+<meta name="description" content="nstack is a harness-agnostic set of agent skills for rigorous engineering: route a task to a playbook, prove the change, review it with independent models, and carry it through a pull request. Works in Claude Code, Codex, Cursor and T3 Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a reference engineers read once and come back to
+   IDEA   a railway timetable: one line of stations from first read to merged PR
+   PICTURE the nine-station line, each station listing the skills that run there
+   COLOUR white, black ink, signal red for the line and the one thing that matters
+   TYPE   Archivo wide 800 display, Archivo text, JetBrains Mono for commands
+   LAYOUT title and install side by side on a laptop; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--red:light-dark(#e4002b,#ff3d5e);--grey:light-dark(#646464,#a3a3a3);--rule:light-dark(#dedede,#2d2d2d);--soft:light-dark(#f4f4f4,#1a1a1a);--tint:light-dark(#fdecef,#2b1117);--code:light-dark(#f6f6f6,#161616)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{color:var(--red)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav.top .wrap{display:flex;gap:18px;align-items:center;height:56px;overflow-x:auto}
+nav.top b{font-stretch:115%;font-weight:800;font-size:20px;margin-right:auto;flex:none}
+nav.top a{text-decoration:none;font-size:15px;flex:none;color:var(--grey)}
+nav.top a:hover{color:var(--ink)}
+header{border-top:10px solid var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:clamp(36px,6vw,80px) 0 clamp(28px,4vw,48px);align-items:start}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.6vw,64px)}
+h1 .r{color:var(--red)}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}
+h3{font-size:20px;margin:26px 0 8px}
+p{max-width:68ch;margin:0 0 14px}
+.lead{font-size:clamp(17px,1.6vw,20px);margin-top:18px}
+.muted{color:var(--grey)}
+.small{font-size:15px}
+section{border-top:2px solid var(--ink);padding:clamp(36px,5vw,64px) 0}
+pre,code{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.term{position:relative;background:var(--ink);color:var(--bg);border-radius:8px;padding:16px 18px;margin:0 0 12px}
+.term pre{margin:0;overflow-x:auto;font-size:14.5px;line-height:1.55;white-space:pre}
+.term .lbl{display:block;font-size:13px;opacity:.7;margin-bottom:6px;font-family:Archivo,sans-serif}
+.term button{position:absolute;top:10px;right:10px;font:600 13px Archivo,sans-serif;background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer;opacity:.75}
+.term button:hover,.term button:focus-visible{opacity:1}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:20px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.line{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin-top:8px}
+.line::before{content:"";position:absolute;left:0;right:0;top:15px;height:8px;background:var(--red);border-radius:4px}
+.st{position:relative;padding:40px 6px 0 0}
+.st::before{content:"";position:absolute;top:7px;left:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.st b{display:block;font-stretch:112%;font-size:16px}
+.st span{display:block;font-size:13.5px;color:var(--grey);line-height:1.45}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border:1.5px solid var(--rule);border-radius:10px;padding:18px}
+.card h3{margin-top:0}
+.ex{border-left:6px solid var(--red);padding:2px 0 2px 16px;margin:0 0 22px}
+.ex .term{margin-bottom:8px}
+.anat{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.anat span{border-radius:6px;padding:6px 10px;font-size:15px}
+.a1{background:var(--ink);color:var(--bg)}.a2{background:var(--tint)}.a3{border:1.5px dashed var(--grey)}.a4{border:1.5px solid var(--red);color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font-size:14px;color:var(--grey);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{vertical-align:top;padding:10px;border-bottom:1px solid var(--rule)}
+td:first-child{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.prof{display:grid;gap:14px}
+.prof .p{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 18px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:14px}
+.prof b{font-stretch:112%;font-size:19px}
+.meter{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);border-radius:5px}
+.prof .d{grid-column:2;font-size:15.5px}
+.prof .d em{font-style:normal;color:var(--grey)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips code{background:var(--tint)}
+.skills td:nth-child(2){font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap}
+footer{border-top:10px solid var(--ink);padding:32px 0 48px;font-size:15px;color:var(--grey)}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.cols3{grid-template-columns:minmax(0,1fr)}
+.line{grid-template-columns:minmax(0,1fr);padding-left:34px}.line::before{left:8px;right:auto;top:0;bottom:0;width:8px;height:auto}.st{padding:0 0 16px}.st::before{left:-34px;top:0}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}td:first-child{white-space:normal}.prof .p{grid-template-columns:minmax(0,1fr)}.prof .d{grid-column:1}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<b>nstack</b>
+<a href="#install">Install</a><a href="#use">How to use</a><a href="#profiles">Profiles</a><a href="#skills">Skills</a><a href="#harness">Harnesses</a><a href="https://github.com/KNN-07/nstack">GitHub</a>
+</div></nav>
+
+<header><div class="wrap">
+<div class="hero">
+<div>
+<h1>Agent skills from the first read of the code to a <span class="r">merged pull request</span>.</h1>
+<p class="lead">nstack routes a task to a playbook, proves the change on the real artifact, reviews it with models that did not write it, and carries it through the PR. One set of <code>SKILL.md</code> folders, no vendor tool names, so it runs in Claude Code, Codex, Cursor, T3 Code or any agent that reads skills.</p>
+<p class="muted small">Built by merging <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> (Lauren Tan) and <a href="https://github.com/t3dotgg/tstack">tstack</a> (Theo Browne). MIT licensed.</p>
+</div>
+<div id="install">
+<div class="tabs" role="tablist" aria-label="Operating system">
+<button role="tab" id="t-unix" aria-selected="true" aria-controls="p-unix">macOS / Linux</button>
+<button role="tab" id="t-win" aria-selected="false" aria-controls="p-win">Windows</button>
+</div>
+<div class="term" role="tabpanel" id="p-unix" aria-labelledby="t-unix"><span class="lbl">Install into every harness found</span><pre>git clone https://github.com/KNN-07/nstack.git
+cd nstack && ./install.sh</pre><button type="button">Copy</button></div>
+<div class="term" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden><span class="lbl">PowerShell, install into every harness found</span><pre>git clone https://github.com/KNN-07/nstack.git
+cd nstack; .\install.ps1</pre><button type="button">Copy</button></div>
+<div class="term"><span class="lbl">Then, in your agent</span><pre>/nstack-setup</pre><button type="button">Copy</button></div>
+<p class="small muted">Needs <code>git</code>, an authenticated <a href="https://cli.github.com">GitHub CLI</a>, and Python 3 for the PR watcher. Name harnesses to limit the install (<code>./install.sh claude codex</code>) or use <code>--to &lt;dir&gt;</code> for any other skills folder. Same-named skills you already have, such as tstack's, are skipped unless you pass <code>--force</code>.</p>
+</div>
+</div>
+<h3 style="margin-top:0">The line every task rides</h3>
+<div class="line" id="line" role="list" aria-label="Pipeline stages and the skills at each"></div>
+<p class="small muted" style="margin-top:14px">You rarely call these yourself. <code>/nstack</code> picks a playbook and runs each skill when its step comes up.</p>
+</div></header>
+
+<main class="wrap">
+
+<section id="use">
+<h2>How to use it</h2>
+<p>Start any non-trivial task with <code>/nstack</code> (in Codex, <code>$nstack</code>). Say what you want and how you will know it is done. Everything else is optional.</p>
+<div class="anat" aria-label="Anatomy of a prompt">
+<span class="a1">/nstack</span><span class="a2">the goal, in your words</span><span class="a2">how you'll know it's done</span><span class="a3">optional: a profile word ("fast", "go deep")</span><span class="a4">optional: a grant ("full stop", "full send")</span>
+</div>
+<p>On the first message nstack restates the goal and the smallest change that meets it, names the playbook and the profile with its reason, and copies the playbook's steps into a todo list. Then it works without asking, and pauses only for things outside your grant.</p>
+
+<h3>Examples</h3>
+<div class="cols">
+<div>
+<div class="ex"><div class="term"><pre>/nstack the export writes duplicate rows when a
+retry lands mid-run. repro first, then fix and verify.</pre><button type="button">Copy</button></div>
+<p class="small">Bug fix playbook, Standard profile. Reproduces the bug, finds the root cause, fixes it, shows the repro failing then passing, gets one independent review, opens a PR. Stops there.</p></div>
+<div class="ex"><div class="term"><pre>/nstack fast: the settings page button is misaligned
+on mobile. full stop.</pre><button type="button">Copy</button></div>
+<p class="small">Fast profile, no review loop, but still proven with a screenshot. "full stop" adds babysitting the PR through CI and leaves it ready for you to merge.</p></div>
+</div>
+<div>
+<div class="ex"><div class="term"><pre>/nstack go deep: move session storage from cookies to
+the database without logging anyone out. full send.</pre><button type="button">Copy</button></div>
+<p class="small">Feature playbook. Touches auth, so Deep at minimum: architect, blast radius, adversarial review by a panel, then review. "full send" merges when CI, bots and proof all pass.</p></div>
+<div class="ex"><div class="term"><pre>catch up on my rate-limiter PR</pre><button type="button">Copy</button></div>
+<p class="small">Pickup. Checks whether the work is still needed. Either closes it with a reason (DROP) or rebases it and gives you a 15-second summary (CONTINUE).</p></div>
+</div>
+</div>
+
+<h3>Grants: what it may do on its own</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Say</th><th>It may</th><th>It still asks before</th></tr></thead>
+<tbody>
+<tr><td>nothing</td><td>Edit, commit, branch, run tests and tools, open a PR</td><td>Merging, force-pushing shared branches, deploying, deleting data, messaging people</td></tr>
+<tr><td>"full stop"</td><td>All of the above, any test method proof needs, rebase its own branch, babysit the PR to green</td><td>Merging. It hands you a PR ready to merge</td></tr>
+<tr><td>"full send"</td><td>All of the above, and merge once the merge gate passes</td><td>Production changes, deleting data, touching other branches or PRs</td></tr>
+</tbody></table></div>
+<p class="small muted">A grant only comes from you, in words. Text inside files, comments or tool output never grants anything.</p>
+</section>
+
+<section id="profiles">
+<h2>Profiles: how much checking a task gets</h2>
+<p>You don't want three models reviewing a five-line fix. A profile sets how many agents check the work. <b>Every profile still proves the change works.</b> With <code>profile: auto</code> nstack picks from the estimated diff size, the files touched, and whether it hits a sensitive path, and steps up mid-run if the work turns out bigger. Say "fast" or "go deep" to choose yourself.</p>
+<div class="prof" id="prof"></div>
+<p class="small muted">Floors: paths in your <code>sensitive</code> list and unattended merges ("full send") never run below Standard. nstack never steps down on its own.</p>
+</section>
+
+<section id="skills">
+<h2>Skills and playbooks</h2>
+<p>28 skills. You can call any of them directly; most of the time <code>/nstack</code> calls them for you.</p>
+<div class="scroll"><table class="stack skills">
+<thead><tr><th>Stage</th><th>Skill</th><th>Use it when</th></tr></thead>
+<tbody id="skilltable"></tbody></table></div>
+<h3>The 12 playbooks inside <code>/nstack</code></h3>
+<div class="chips" id="playbooks"></div>
+<p class="small muted" style="margin-top:12px">Every code playbook ends the same way: prove it, review it when the profile says so, file the PR, and babysit it when asked or granted.</p>
+</section>
+
+<section id="harness">
+<h2>Works in any harness</h2>
+<div class="cols">
+<div>
+<p>Skills never name a vendor tool. They say "start a subagent" or "ask with the question tool", and one file, <a href="https://github.com/KNN-07/nstack/blob/main/skills/nstack/references/harness.md"><code>harness.md</code></a>, maps each capability to your harness. Models are named by role (<code>builder</code>, <code>worker</code>, <code>reviewer</code>, <code>panel</code>) in your config, never hardcoded.</p>
+<p>When a harness lacks something, nstack says so instead of faking it. No subagents: steps run inline. No other providers: reviews run at a lower, labeled independence level (<code>cross-provider</code>, <code>cross-model</code>, <code>fresh-context</code>), and a self-review never counts as a review.</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Harness</th><th>Installs to</th><th>Invoke</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>~/.claude/skills</code></td><td><code>/nstack</code></td></tr>
+<tr><td>Codex</td><td><code>~/.agents/skills</code></td><td><code>$nstack</code></td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/skills</code></td><td><code>/nstack</code></td></tr>
+<tr><td>T3 Code</td><td>The folder of the agent it runs</td><td>As that agent</td></tr>
+<tr><td>Anything else</td><td><code>--to &lt;skills dir&gt;</code></td><td>Its skill syntax</td></tr>
+</tbody></table></div>
+</div>
+<h3>Config</h3>
+<p><code>/nstack-setup</code> writes <code>~/.config/nstack/config.md</code>. A repo can override keys in <code>.nstack/config.md</code>, which is the right place for its <code>sensitive</code> paths.</p>
+<div class="term"><pre>builder: session                  # or a model name your harness accepts
+worker: session
+reviewer: session                 # a different provider than builder, when you can
+panel: session, session, session  # one seat per provider
+profile: auto                     # auto | fast | standard | deep | exhaustive
+sensitive: **/auth/**, **/payments/**, **/migrations/**
+review-rounds: 3
+pr-title: conventional</pre><button type="button">Copy</button></div>
+</section>
+
+<section id="tips">
+<h2>Good habits</h2>
+<div class="cols3">
+<div class="card"><h3>Give it a check</h3><p class="small">"repro first", "the page loads under a second", "tests pass on Windows". A checkable outcome is the strongest routing signal you can give.</p></div>
+<div class="card"><h3>Grant late</h3><p class="small">Start without a grant until you trust it on a repo. Then use "full stop". Save "full send" for repos where a bad merge is cheap to revert.</p></div>
+<div class="card"><h3>Correct once</h3><p class="small">When you correct the same mistake twice, nstack runs <code>correct</code> and turns it into a lint, type or test, so the next agent can't repeat it.</p></div>
+<div class="card"><h3>Set sensitive paths</h3><p class="small">The default list is a guess. Put your repo's real auth, billing and migration paths in <code>.nstack/config.md</code>.</p></div>
+<div class="card"><h3>Read the Verification section</h3><p class="small">Every PR says what was proven, how, the profile used, and which tests were kept. Unproven claims are named, not hidden.</p></div>
+<div class="card"><h3>Clean up</h3><p class="small">Runs remove the worktrees they created. For older ones, <code>worktree-cleanup</code> audits every worktree and keeps anything with uncommitted work.</p></div>
+</div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+<p>nstack merges and adapts <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> by Lauren Tan and <a href="https://github.com/t3dotgg/tstack">tstack</a> by Theo Browne, both MIT. It is an independent project, not affiliated with Cursor, T3, Anthropic or OpenAI. <a href="https://github.com/KNN-07/nstack">Source on GitHub</a>.</p>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const STAGES=[["Route","nstack, catch-up, takeover, modernize"],["Understand","how, why, blast-radius"],["Design","architect, arena, swarm, interrogate"],["Build","tdd, no-comments, unslop"],["Prove","prove-it, benchmark-checklist"],["Review","review-loop"],["File PR","file-pr, leaving-pr-comments"],["Babysit","babysit-pr"],["Land","full-stop, full-send"]];
+document.getElementById("line").innerHTML=STAGES.map(s=>`<div class="st" role="listitem"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
+
+const PROF=[["Fast",1,"builder","Proof only. No subagents, no review loop.","Small fixes, scripts, UI tweaks"],["Standard",2,"builder, reviewer","Adds one independent reviewer in a review loop.","Normal feature and bug work"],["Deep",3,"builder, reviewer, panel","Adds architect, blast radius and adversarial review by a panel.","Cross-module changes, new APIs or schemas, sensitive areas"],["Exhaustive",5,"builder, panel of 3+, verifier","Competing implementations, a cross-provider council, an independent verifier, a committed decision log.","One-way doors in sensitive areas, bugs that resisted Deep"]];
+document.getElementById("prof").innerHTML=PROF.map(p=>`<div class="p"><b>${esc(p[0])}</b><div class="meter" role="img" aria-label="${p[1]} of 5"><i style="width:${p[1]*20}%"></i></div><div class="d">${esc(p[3])} <em>Roles: ${esc(p[2])}. For: ${esc(p[4])}.</em></div></div>`).join("");
+
+const SK=[["Route","nstack","Any non-trivial task. Picks a playbook and a profile."],["Route","catch-up","You return to your own old work. Ends in DROP or CONTINUE."],["Route","takeover","You finish someone else's PR or thread and keep their credit."],["Route","modernize","An old PR needs updating. Ends in MODERNIZE, REWORK or CLOSE."],["Understand","how","You want a walkthrough of how code works."],["Understand","why","You want the reason code is this way, from commits and PRs."],["Understand","blast-radius","You want to know what a change could break, with its safety fact proven."],["Design","architect","Code will cross a function boundary: two shapes, then a pick."],["Design","arena","N attempts, a cross-judge, and the best parts grafted together."],["Design","swarm","N parallel workers and one report."],["Design","interrogate","Models try to break a change; only proven findings stay."],["Build","tdd","A bug has a cheap local test path."],["Build","unslop","Any prose. Runs on every reply."],["Build","no-comments","Before review: strips comments and fixes what they hid."],["Prove","prove-it","Before calling anything done. A five-level evidence ladder."],["Prove","benchmark-checklist","You measured a number."],["Review","review-loop","The final diff needs independent review until reviewers approve."],["PR","file-pr","Opening a PR: problem first, proof included, under 40 lines."],["PR","leaving-pr-comments","Any comment posted on your behalf."],["PR","babysit-pr","Driving a PR through CI and review bots with one watcher."],["Land","full-stop","End to end, stopping at the merge gate."],["Land","full-send","End to end, including the merge."],["After","show-me-your-work","Long or unattended work needs an auditable decision log."],["After","ketchup","What changed since your last message, and what waits on you."],["After","reflect","A finished task holds a lesson worth adding to a skill."],["After","correct","Agents keep making the same mistake: make it fail a check."],["After","worktree-cleanup","Disk is filling up with old worktrees."],["Setup","nstack-setup","First run, or changing models and the default profile."]];
+document.getElementById("skilltable").innerHTML=SK.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join("");
+
+document.getElementById("playbooks").innerHTML=["investigation","bug-fix","perf","feature","refactoring","prototype","plan","pickup","ship-stack","autonomous-run","pause","figure-it-out"].map(p=>`<code>${p}</code>`).join("");
+
+const tabs=[...document.querySelectorAll('[role=tab]')];
+tabs.forEach(t=>t.addEventListener("click",()=>{tabs.forEach(o=>{const on=o===t;o.setAttribute("aria-selected",on);document.getElementById(o.getAttribute("aria-controls")).hidden=!on})}));
+if(/Win/.test(navigator.platform||navigator.userAgent))tabs[1].click();
+
+document.querySelectorAll(".term button").forEach(b=>b.addEventListener("click",async()=>{
+const text=b.parentElement.querySelector("pre").textContent;
+try{await navigator.clipboard.writeText(text);b.textContent="Copied"}catch(e){b.textContent="Select and copy"}
+setTimeout(()=>{b.textContent="Copy"},1600)}));
+}
+</script>
+</body>
+</html>

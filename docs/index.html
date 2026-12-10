@@ -5,198 +5,258 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nstack: agent skills from first read to merged PR</title>
 <meta name="description" content="nstack is a harness-agnostic set of agent skills for rigorous engineering: route a task to a playbook, prove the change, review it with independent models, and carry it through a pull request. Works in Claude Code, Codex, Cursor and T3 Code.">
-<meta name="theme-color" content="#070b0c">
+<meta name="theme-color" content="#080a0e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE  developer tool landing page: calm, technical, confident
-   IDEA   a blueprint sheet: every section sits in a ruled 1px grid, labelled in [ brackets ]
-   PICTURE an example session in a terminal window, and the nine-station pipeline
-   COLOUR near-black teal ground, cool white ink, slate rules, one coral accent
-   TYPE   Work Sans 500 for headlines and text, JetBrains Mono for labels and code
-   LAYOUT bordered columns on a laptop; one column with the same rules on a phone */
-:root{color-scheme:dark;--bg:#070b0c;--panel:#0c1315;--panel2:#111a1d;--ink:#eef0f2;--dim:#9aa6aa;--faint:#66777c;--rule:#283336;--coral:#e07a6c;--coral2:#c26157;--ok:#7fd1a8}
+   IDEA   a ruled blueprint sheet: an outer frame, an inner column, every block boxed and labelled in [ brackets ]
+   PICTURE the harness diagram with flowing dashed links, and an example session that plays line by line
+   COLOUR near-black ground, slate surface, deep teal light, cool white ink, one coral accent
+   TYPE   system sans for headlines and text, Work Sans for navigation, system mono for code
+   LAYOUT 24px gutter frame, 1160px inner column, two-up boxed cards; one column on a phone */
+:root{color-scheme:dark;--bg:#080a0e;--surface:#1a2127;--deep:#0f1f22;--ink:#eef0f2;--sec:#c0c6cc;--muted:#a1a5a9;--rule:#283336;--coral:#c26157;--ok:#6fbf8e;--ease:cubic-bezier(.4,0,.2,1);--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Work Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
-a:hover{color:var(--coral)}
-code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-.frame{max-width:1200px;margin:0 auto;border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
-.tag{font:500 12px/1.2 "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--coral)}
-.bar{background:#0a1012;border-bottom:1px solid var(--rule);text-align:center;font:13px "JetBrains Mono",monospace;padding:9px 16px;color:var(--dim)}
-.bar a{color:var(--coral);text-decoration:none}
-nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-nav.top .frame{display:flex;align-items:center;gap:22px;height:60px;padding:0 clamp(16px,4vw,40px);overflow-x:auto;border:0}
-.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;text-decoration:none;flex:none;margin-right:auto}
-.logo svg{flex:none}
-nav.top a.l{color:var(--ink);text-decoration:none;font-size:15px;flex:none}
-nav.top a.l:hover{color:var(--coral)}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#0f1f22;border:0;border-radius:3px;padding:9px 16px;font:500 15px "Work Sans",sans-serif;text-decoration:none;cursor:pointer;min-height:40px;flex:none}
-.btn:hover{background:#fff;color:#0f1f22}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
-.btn.ghost:hover{border-color:var(--dim);color:var(--ink)}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;transition:color .15s var(--ease)}
+code,pre{font-family:var(--mono)}
+code{font-size:.9em;color:var(--sec)}
+.page{margin:0 24px;border-left:1px solid var(--rule);border-right:1px solid var(--rule);min-height:100vh}
+.col{max-width:1160px;margin:0 auto;border-left:1px solid var(--rule);border-right:1px solid var(--rule);position:relative}
+.tag{font:500 11.6px/14px var(--sans);letter-spacing:.72px;color:var(--coral)}
+.bar{border-bottom:1px solid var(--rule);text-align:center;padding:10px 16px;font:14px/20px var(--mono);color:var(--ink)}
+.bar a{color:var(--coral)}
+.bar a:hover{color:var(--ink)}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+header.top nav{display:flex;align-items:center;gap:28px;padding:24px clamp(16px,6vw,116px);height:86px;font-family:"Work Sans",var(--sans)}
+.logo{display:flex;align-items:center;gap:10px;font:500 20px/1 "Work Sans",var(--sans);letter-spacing:-.6px;margin-right:12px;flex:none}
+.nl{font-size:14px;font-weight:500;letter-spacing:-.42px;line-height:14px;flex:none}
+.nl:hover,.logo:hover{color:var(--sec)}
+.spacer{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;font:400 16px/16px var(--sans);background:var(--ink);color:var(--deep);border:0;border-radius:0;cursor:pointer;flex:none;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.btn:hover{background:#fff}
+.btn.dk{background:var(--surface);color:var(--sec);border:1px solid var(--rule);padding:10px 12px}
+.btn.dk:hover{border-color:#3c4a4e;color:var(--ink)}
+.btn svg{flex:none}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
-.hero>div{padding:clamp(32px,5vw,64px) clamp(18px,4vw,48px)}
-.hero>div+div{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;justify-content:center}
+.notice{background:var(--surface);border-bottom:1px solid var(--rule);padding:20px clamp(24px,8vw,116px);text-align:center;color:var(--sec);font-size:16px}
+.notice b{color:var(--ink);font-weight:500}
+.notice a{color:var(--coral)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,568px);border-bottom:1px solid var(--rule)}
+.hero .txt{padding:58px clamp(20px,5vw,6px) 58px clamp(20px,5vw,6px);padding-left:6px}
+.hero .art{border-left:1px solid var(--rule);display:flex;align-items:center;justify-content:center;padding:58px 0;background:linear-gradient(180deg,transparent,rgba(15,31,34,.35))}
 h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}
-h1{font-size:clamp(38px,5vw,56px);line-height:1.08;letter-spacing:-.03em;margin:18px 0 20px}
-h2{font-size:clamp(28px,3.2vw,38px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 14px}
-h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
-p{margin:0 0 14px;max-width:62ch}
-.sub{font-size:clamp(17px,1.5vw,19px);color:var(--dim)}
-.small{font-size:14.5px}
-.dim{color:var(--dim)}
-.counts{font:13px "JetBrains Mono",monospace;color:var(--dim);margin-top:12px}
-.counts b{color:var(--coral);font-weight:500}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.arrows{border-bottom:1px solid var(--rule);padding:14px clamp(18px,4vw,48px);font:15px "JetBrains Mono",monospace;color:var(--dim);letter-spacing:.6em}
-.show{border-bottom:1px solid var(--rule);background:radial-gradient(120% 90% at 20% 0%,#1c3a40 0%,#0e2226 38%,#08100f 100%);padding:clamp(24px,5vw,64px) clamp(12px,4vw,56px)}
-.win{max-width:960px;margin:0 auto;background:#0b1113;border:1px solid #2c3a3d;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden}
-.win .tb{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid #222d30;font:12.5px "JetBrains Mono",monospace;color:var(--faint)}
-.win .tb i{width:11px;height:11px;border-radius:50%;background:#3a4649;display:inline-block}
+h1{font-size:clamp(38px,4.6vw,54px);line-height:1.11;letter-spacing:-.03em;margin:16px 0 20px;max-width:12.5em}
+.lede{font-size:18px;line-height:24px;letter-spacing:-.54px;color:rgba(161,165,169,.8);max-width:504px;margin:0 0 20px}
+.note{font-size:14px;line-height:22px;letter-spacing:-.42px;color:var(--sec);max-width:504px;margin:0 0 28px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.count{margin-top:10px;font-size:14px;letter-spacing:-.42px;color:var(--muted)}
+.count b{color:var(--coral);font-weight:500}
+.arrows{display:flex;gap:14px;padding:17px 24px;border-bottom:1px solid var(--rule);color:var(--muted)}
+.arrows svg{animation:bob 2.4s var(--ease) infinite}
+.arrows svg:nth-child(2){animation-delay:.2s}.arrows svg:nth-child(3){animation-delay:.4s}
+.show{position:relative;border-bottom:1px solid var(--rule);overflow:hidden;padding:clamp(28px,6vw,80px) clamp(12px,4vw,56px) 0;background:
+radial-gradient(60% 50% at 18% 12%,rgba(176,196,190,.42),transparent 70%),
+radial-gradient(45% 40% at 82% 22%,rgba(120,156,168,.38),transparent 70%),
+radial-gradient(80% 60% at 50% 100%,#1f3d44 0%,transparent 70%),
+linear-gradient(180deg,#5d7a7e 0%,#2f4f55 38%,#173238 70%,var(--deep) 100%)}
+.show::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg,rgba(15,31,34,0),var(--deep));pointer-events:none}
+.win{position:relative;z-index:1;max-width:900px;margin:0 auto;background:#0b0e12;border:1px solid #2a3438;border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.win .tb{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid #1e272b;font:12.5px var(--mono);color:#6c787c}
+.win .tb i{width:11px;height:11px;border-radius:50%;background:#2c363a;display:inline-block}
+.win .tb i:nth-child(1){background:#c26157}.win .tb i:nth-child(2){background:#b59a4f}.win .tb i:nth-child(3){background:#5f9a6d}
 .win .tb span{margin-left:10px}
-.win pre{margin:0;padding:18px 20px;font-size:13.5px;line-height:1.65;overflow-x:auto;color:#cfd7da}
-.c-u{color:var(--ink)}.c-k{color:var(--coral)}.c-d{color:var(--faint)}.c-ok{color:var(--ok)}
-.sec{border-bottom:1px solid var(--rule)}
-.sec>.head{padding:clamp(28px,4vw,52px) clamp(18px,4vw,48px) clamp(18px,3vw,28px);border-bottom:1px solid var(--rule)}
-.grid{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
-.cell{padding:clamp(18px,2.6vw,28px);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-direction:column}
-.cell:last-child{border-right:0}
-.grid.n2{--n:2}.grid.n3{--n:3}.grid.n4{--n:4}
-.grid.n2 .cell:nth-child(2n),.grid.n3 .cell:nth-child(3n),.grid.n4 .cell:nth-child(4n){border-right:0}
-.cell .foot{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:center}
-.cell .foot .tag{font-size:11.5px}
-.cell .foot span:last-child{color:var(--dim)}
-.cell h3{margin:0 0 6px}
-.cell p{color:var(--dim);font-size:15px}
-.line{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative;padding:34px clamp(18px,4vw,48px) 30px}
-.line::before{content:"";position:absolute;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);top:44px;height:2px;background:linear-gradient(90deg,var(--coral),var(--coral2))}
-.stn{position:relative;padding:30px 8px 0 0}
-.stn::before{content:"";position:absolute;top:3px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--coral)}
-.stn b{display:block;font-weight:600;font-size:15px}
-.stn span{display:block;font:12.5px/1.5 "JetBrains Mono",monospace;color:var(--dim);margin-top:4px}
-.term{position:relative;background:#0b1113;border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:0 0 10px}
-.term pre{margin:0;font-size:13.5px;line-height:1.6;overflow-x:auto;white-space:pre;color:#d7dee0}
-.term .lbl{display:block;font:12px "JetBrains Mono",monospace;color:var(--faint);margin-bottom:6px}
-.term .cp{position:absolute;top:8px;right:8px;font:12px "JetBrains Mono",monospace;background:var(--panel2);color:var(--dim);border:1px solid var(--rule);border-radius:3px;padding:4px 9px;cursor:pointer;min-height:30px}
-.term .cp:hover{color:var(--ink)}
-.tabs{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--rule);border-radius:4px;width:max-content;max-width:100%;overflow:hidden}
-.tabs button{font:13px "JetBrains Mono",monospace;min-height:36px;padding:0 14px;border:0;background:transparent;color:var(--dim);cursor:pointer}
+.win pre{margin:0;padding:20px 22px 34px;font-size:13.5px;line-height:1.7;overflow-x:auto;color:#cfd6d9}
+.win pre>span.l{display:block;min-height:1.7em}
+.c-u{color:var(--ink)}.c-k{color:var(--coral)}.c-d{color:#6c787c}.c-ok{color:var(--ok)}
+.sh{display:flex;align-items:center;gap:8px;background:var(--surface);border-bottom:1px solid var(--rule);padding:14px 0 14px 29px}
+.sh+.intro,.intro{padding:40px clamp(20px,5vw,48px) 36px;border-bottom:1px solid var(--rule)}
+h2{font-size:clamp(28px,3vw,36px);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.intro p{color:rgba(161,165,169,.85);font-size:17px;letter-spacing:-.3px;max-width:62ch;margin:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.cards>.card:nth-child(odd){border-left:0}.cards>.card:nth-child(even){border-right:0}
+.cards.c4>.card{border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+.cards.c4>.card:first-child{border-left:0}.cards.c4>.card:last-child{border-right:0}
+.card:hover{background:#1e262d;border-color:#34424a}
+.card .vis{border-bottom:1px solid var(--rule);background:var(--bg);padding:18px}
+.card .body{padding:20px 20px 0;flex:1}
+.card h3{font-size:16px;line-height:20.8px;letter-spacing:-.64px;margin:0 0 6px}
+.card p{color:var(--sec);font-size:15px;line-height:22px;letter-spacing:-.3px;margin:0}
+.card .ft{display:flex;justify-content:space-between;align-items:center;padding:20px}
+.card .ft .ar{color:var(--muted);transition:transform .15s var(--ease),color .15s var(--ease)}
+.card:hover .ft .ar{transform:translateX(3px);color:var(--ink)}
+.term{position:relative;background:#0b0e12;border:1px solid var(--rule);padding:14px 16px}
+.term+.term{margin-top:10px}
+.term pre{margin:0;font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre;color:#d6dcdf}
+.term .lbl{display:block;font:12px var(--mono);color:#6c787c;margin-bottom:6px}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--mono);background:var(--surface);color:var(--sec);border:1px solid var(--rule);padding:4px 9px;cursor:pointer;min-height:30px;transition:color .15s var(--ease),border-color .15s var(--ease)}
+.cp:hover{color:var(--ink);border-color:#3c4a4e}
+.tabs{display:flex;margin-bottom:10px;border:1px solid var(--rule);width:max-content;max-width:100%}
+.tabs button{font:13px var(--mono);min-height:34px;padding:0 14px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .tabs button+button{border-left:1px solid var(--rule)}
-.tabs button[aria-selected=true]{background:var(--ink);color:#0f1f22}
-.anat{display:flex;flex-wrap:wrap;gap:8px;padding:0 clamp(18px,4vw,48px) 26px}
-.anat span{font:13px "JetBrains Mono",monospace;border:1px solid var(--rule);border-radius:3px;padding:7px 11px;color:var(--dim)}
-.anat span:first-child{background:var(--ink);color:#0f1f22;border-color:var(--ink)}
-.anat span.k{border-color:var(--coral2);color:var(--coral)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--deep)}
+.rail{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:40px clamp(20px,4vw,48px) 36px;border-bottom:1px solid var(--rule)}
+.rail .trk{position:absolute;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);top:47px;height:2px;background:var(--rule)}
+.rail .trk i{position:absolute;inset:0;background:var(--coral);transform-origin:left;transform:scaleX(0)}
+.rail .tok{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px rgba(238,240,242,.12);opacity:0}
+.stn{position:relative;padding:30px 8px 0 0}
+.stn::before{content:"";position:absolute;top:0;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--coral);scale:.4;opacity:0}
+.stn b{display:block;font-weight:500;font-size:15px;letter-spacing:-.3px}
+.stn span{display:block;font:12px/1.55 var(--mono);color:var(--muted);margin-top:4px}
+.anat{display:flex;flex-wrap:wrap;gap:8px}
+.anat span{font:13px var(--mono);border:1px solid var(--rule);padding:7px 11px;color:var(--sec);background:var(--bg)}
+.anat span:first-child{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.anat span.k{border-color:var(--coral);color:var(--coral)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th{text-align:left;font:12px "JetBrains Mono",monospace;color:var(--faint);font-weight:400;padding:12px clamp(12px,2vw,20px);border-bottom:1px solid var(--rule);letter-spacing:.04em}
-td{vertical-align:top;padding:14px clamp(12px,2vw,20px);border-bottom:1px solid var(--rule);color:var(--dim)}
+th{text-align:left;font:500 11.6px var(--sans);letter-spacing:.72px;color:var(--coral);padding:14px clamp(14px,2.4vw,29px);border-bottom:1px solid var(--rule)}
+td{vertical-align:top;padding:16px clamp(14px,2.4vw,29px);border-bottom:1px solid var(--rule);color:var(--sec);letter-spacing:-.2px}
 td:first-child{color:var(--ink);font-weight:500;white-space:nowrap}
+.scroll{overflow-x:auto;border-bottom:1px solid var(--rule)}
 tr:last-child td{border-bottom:0}
-.scroll{overflow-x:auto}
-.meter{height:6px;background:#1a2427;border-radius:3px;overflow:hidden;margin:12px 0 14px}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--coral2),var(--coral))}
-.roles{font:12.5px "JetBrains Mono",monospace;color:var(--faint)}
-.sk code{font-size:14px;color:var(--ink)}
-.sk p{margin:6px 0 0;font-size:14.5px}
-.sk .st{font:11.5px "JetBrains Mono",monospace;color:var(--coral);margin-bottom:8px}
-.pbs{display:flex;flex-wrap:wrap;gap:8px;padding:clamp(18px,2.6vw,28px)}
-.pbs code{font-size:13px;border:1px solid var(--rule);border-radius:3px;padding:5px 10px;color:var(--dim)}
+.meter{height:4px;background:var(--rule);overflow:hidden;margin:2px 0 0}
+.meter i{display:block;height:100%;background:var(--coral);transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease)}
+.in .meter i{transform:scaleX(1)}
+.roles{font:12px var(--mono);color:var(--muted)}
+.marq{overflow:hidden;border-bottom:1px solid var(--rule);padding:16px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq .tr{display:flex;width:max-content;animation:marquee 60s linear infinite}
+.marq .tr div{display:flex;gap:10px;padding-right:10px}
+.marq code{font-size:13px;color:var(--sec);border:1px solid var(--rule);background:var(--surface);padding:6px 12px;white-space:nowrap}
+.sk .card .body{padding:18px 18px 18px}
+.sk code{color:var(--ink);font-size:14px}
+.sk p{margin-top:6px;font-size:14px;line-height:21px}
+.sk .tag{display:block;margin-bottom:10px}
+.pbs{display:flex;flex-wrap:wrap;gap:8px;padding:24px clamp(20px,5vw,48px);border-bottom:1px solid var(--rule)}
+.pbs code{font-size:13px;border:1px solid var(--rule);background:var(--surface);padding:5px 10px;color:var(--sec)}
 details{border-bottom:1px solid var(--rule)}
-details:last-child{border-bottom:0}
-summary{cursor:pointer;list-style:none;padding:18px clamp(18px,4vw,48px);font-size:17px;display:flex;justify-content:space-between;gap:16px}
+summary{cursor:pointer;list-style:none;padding:20px clamp(20px,5vw,48px);font-size:17px;letter-spacing:-.3px;display:flex;justify-content:space-between;gap:16px;transition:background-color .15s var(--ease)}
+summary:hover{background:rgba(26,33,39,.6)}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-family:"JetBrains Mono",monospace;color:var(--coral)}
-details[open] summary::after{content:"\2212"}
-details>div{padding:0 clamp(18px,4vw,48px) 20px;color:var(--dim)}
-footer .frame{padding:clamp(28px,4vw,48px);border-bottom:1px solid var(--rule)}
-footer p{color:var(--dim);font-size:14.5px}
-.pad{padding:clamp(18px,2.6vw,28px) clamp(18px,4vw,48px)}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div+div{border-left:0;border-top:1px solid var(--rule)}.grid.n3,.grid.n4{--n:2}.grid.n3 .cell:nth-child(3n),.grid.n4 .cell:nth-child(4n){border-right:1px solid var(--rule)}.grid.n3 .cell:nth-child(2n),.grid.n4 .cell:nth-child(2n){border-right:0}
-.line{grid-template-columns:minmax(0,1fr);padding-left:52px}.line::before{left:27px;right:auto;top:34px;bottom:30px;width:2px;height:auto;background:var(--coral)}.stn{padding:0 0 18px}.stn::before{left:-33px}}
-@media(max-width:600px){.grid.n2,.grid.n3,.grid.n4{--n:1}.grid .cell{border-right:0!important}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 16px}nav.top a.l{display:none}}
-@media(prefers-reduced-motion:no-preference){.orb circle.p{animation:pulse 3s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
+summary svg{flex:none;color:var(--muted);transition:transform .2s var(--ease)}
+details[open] summary svg{transform:rotate(45deg);color:var(--coral)}
+details>div{padding:0 clamp(20px,5vw,48px) 22px;color:var(--sec);max-width:80ch}
+details[open]>div{animation:fadeup .25s var(--ease)}
+footer{border-top:1px solid var(--rule)}
+footer .col{padding:40px clamp(20px,5vw,48px) 56px}
+footer p{color:var(--muted);font-size:14.5px;max-width:80ch}
+footer a{color:var(--sec);text-decoration:underline;text-underline-offset:3px}
+footer a:hover,.intro a:hover,.card a:hover{color:var(--ink)}
+.intro a,.card .body a{text-decoration:underline;text-underline-offset:3px;color:var(--sec)}
+@keyframes pop{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes fadeup{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes fade{0%{opacity:0}100%{opacity:1}}
+@keyframes flow{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes blink{0%,5%,16%,100%{transform:translate(0,0)}8%,13%{transform:translate(1.5px,2px)}}
+@keyframes dotin{0%{opacity:0;scale:.4}60%{scale:1.25}100%{opacity:1;scale:1}}
+@keyframes dotpulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes fill{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes travel{0%{left:0;opacity:0}6%{opacity:1}94%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:no-preference){
+.hero .txt>*{animation:pop .7s var(--ease) both}
+.hero .txt>*:nth-child(2){animation-delay:.08s}.hero .txt>*:nth-child(3){animation-delay:.16s}.hero .txt>*:nth-child(4){animation-delay:.24s}.hero .txt>*:nth-child(5){animation-delay:.32s}.hero .txt>*:nth-child(6){animation-delay:.4s}
+.orb .lk{stroke-dasharray:4 6;animation:flow 6s linear infinite}
+.orb .chip{animation:pop .6s var(--ease) both,blink 16s var(--ease) infinite}
+.orb .chip:nth-of-type(2){animation-delay:.25s,3s}.orb .chip:nth-of-type(3){animation-delay:.4s,6s}.orb .chip:nth-of-type(4){animation-delay:.55s,9s}.orb .chip:nth-of-type(5){animation-delay:.7s,12s}
+.orb .plane{animation:pop .8s var(--ease) both,float 6s var(--ease) 1s infinite}
+.orb .dot{animation:dotpulse 2.4s var(--ease) infinite}
+.win pre>span.l{opacity:0}
+.win.play pre>span.l{animation:fade .35s var(--ease) both;animation-delay:calc(var(--i)*.22s)}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rail.in .trk i{animation:fill 1.6s var(--ease) both}
+.rail.in .stn::before{animation:dotin .5s var(--ease) both;animation-delay:calc(var(--i)*.16s + .2s)}
+.rail.in .tok{animation:travel 7s linear 2s infinite}
+}
+@media(prefers-reduced-motion:reduce){.stn::before{opacity:1;scale:1}.rail .trk i{transform:none}.meter i{transform:none;transition:none}.marq .tr{animation:none}}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{border-left:0;border-top:1px solid var(--rule)}.hero .txt{padding:48px 24px}.cards.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c4>.card:nth-child(odd){border-left:0}.cards.c4>.card:nth-child(even){border-right:0}.cards.c4>.card:nth-child(2){border-right:0}.cards.c4>.card:nth-child(3){border-left:0}}
+@media(max-width:900px){.rail{grid-template-columns:minmax(0,1fr);padding-left:56px}.rail .trk{left:29px;right:auto;top:40px;bottom:36px;width:2px;height:auto}.rail .trk i{transform-origin:top}.rail .tok{display:none}.stn{padding:0 0 18px}.stn::before{left:-35px}@keyframes fill{0%{transform:scaleY(0)}100%{transform:scaleY(1)}}}
+@media(max-width:700px){.page{margin:0 10px}.cards,.cards.c4{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 0}.cards>.card,.cards.c4>.card{border-left:0!important;border-right:0!important}.nl{display:none}header.top nav{height:64px;padding:12px 16px;gap:10px}.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 18px}.sh{padding-left:18px}}
 </style>
 </head>
 <body>
-<div class="bar">New: four reasoning profiles, so a five-line fix gets one agent, not five. <a href="#profiles">See profiles &rarr;</a></div>
+<div class="page">
 
-<nav class="top" aria-label="Main"><div class="frame">
-<a class="logo" href="#"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M2 16V2h3l8 10V2h3" fill="none" stroke="#eef0f2" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21.5" cy="14" r="2.6" fill="#e07a6c"/></svg>nstack</a>
-<a class="l" href="#use">Usage</a><a class="l" href="#profiles">Profiles</a><a class="l" href="#skills">Skills</a><a class="l" href="#faq">FAQ</a>
-<a class="btn ghost" href="https://github.com/KNN-07/nstack">GitHub</a>
-<a class="btn" href="#install">Install</a>
-</div></nav>
+<div class="bar">New: four reasoning profiles, so a five-line fix gets one agent, not five. <a href="#profiles">See profiles</a></div>
 
-<main>
-<div class="frame">
+<header class="top"><nav aria-label="Main">
+<a class="logo" href="#"><svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path d="M1.5 15V1.5h2.8l7.6 9.6V1.5h2.6" fill="none" stroke="#eef0f2" stroke-width="2.2" stroke-linejoin="round"/><rect x="17" y="11" width="5.5" height="4" fill="#c26157"/></svg>nstack</a>
+<a class="nl" href="#use">Usage</a><a class="nl" href="#profiles">Profiles</a><a class="nl" href="#skills">Skills</a><a class="nl" href="#faq">FAQ</a>
+<span class="spacer"></span>
+<a class="btn dk" href="https://github.com/KNN-07/nstack"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
+<a class="btn" href="#install">Install<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8m-3.5-3.5L7 9l3.5-3.5M1.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+</nav></header>
+
+<div class="notice"><b>nstack merges pstack and tstack into one harness-agnostic skill set.</b> pstack's playbooks for the work, tstack's pipeline for the pull request, and no vendor tool names anywhere. <a href="#faq">How they relate</a></div>
+
+<div class="col">
 
 <section class="hero">
-<div>
-<span class="tag">[ Agent skills ]</span>
-<h1>Rigorous agent work, from first read to merged PR.</h1>
-<p class="sub">nstack routes a task to a playbook, proves the change on the real artifact, has models that didn't write it review it, and carries it through the pull request.</p>
-<p class="small">Use any coding agent. Claude Code, Codex, Cursor, T3 Code, or anything that reads <code>SKILL.md</code>.</p>
-<div class="cta"><a class="btn" href="#install">Install nstack</a><a class="btn ghost" href="#use">How to use it</a></div>
-<div class="counts">[ <b>28</b> skills &middot; <b>12</b> playbooks &middot; <b>4</b> profiles &middot; MIT ]</div>
+<div class="txt">
+<div class="tag">[ Agent Skills ]</div>
+<h1>Rigorous agent work, from first read to merged PR</h1>
+<p class="lede">Route a task to a playbook, prove the change on the real artifact, have models that didn't write it review it, and carry it through the pull request.</p>
+<p class="note">Use any coding agent. Claude Code, Codex, Cursor, T3 Code, or anything that reads SKILL.md.</p>
+<div class="cta"><a class="btn" href="#install">Install<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8m-3.5-3.5L7 9l3.5-3.5M1.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a class="btn dk" href="#use">How to use it</a></div>
+<div class="count">[ <b>28</b> skills, <b>12</b> playbooks, <b>4</b> profiles, MIT ]</div>
 </div>
-<div>
-<svg class="orb" viewBox="0 0 480 360" role="img" aria-label="One set of SKILL.md folders, read by Claude Code, Codex, Cursor, T3 Code and any other agent through one harness map.">
-<defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#162023" stroke-width="1"/></pattern></defs>
+<div class="art">
+<svg class="orb" viewBox="0 0 480 360" width="100%" style="max-width:520px" role="img" aria-label="One set of SKILL.md folders, read by Claude Code, Codex, Cursor, T3 Code and any other agent through one harness map.">
+<defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#141b1f" stroke-width="1"/></pattern></defs>
 <rect width="480" height="360" fill="url(#g)"/>
-<g stroke="#3a4a4e" stroke-dasharray="4 5" stroke-width="1.2">
-<line x1="240" y1="180" x2="92" y2="70"/><line x1="240" y1="180" x2="392" y2="62"/><line x1="240" y1="180" x2="80" y2="290"/><line x1="240" y1="180" x2="402" y2="292"/><line x1="240" y1="180" x2="240" y2="330"/>
+<g stroke="#4a5a5f" stroke-width="1.2" fill="none">
+<path class="lk" d="M240 180L96 72"/><path class="lk" d="M240 180L388 66"/><path class="lk" d="M240 180L86 288"/><path class="lk" d="M240 180L396 290"/><path class="lk" d="M240 180L240 330"/>
 </g>
+<g class="plane" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(240 180)">
-<path d="M-92 0 L0 -44 L92 0 L0 44 Z" fill="#e9ecee"/>
-<path d="M-92 0 L0 44 L0 56 L-92 12 Z" fill="#9aa6aa"/>
-<path d="M92 0 L0 44 L0 56 L92 12 Z" fill="#c7ced1"/>
-<text x="0" y="5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="14" fill="#0f1f22">SKILL.md</text>
-</g>
-<g font-family="Work Sans,sans-serif" font-size="13" fill="#eef0f2">
-<g transform="translate(92 70)"><rect x="-52" y="-14" width="104" height="28" rx="3" fill="#0c1315" stroke="#3a4a4e"/><circle class="p" cx="-38" cy="0" r="4" fill="#e07a6c"/><text x="6" y="5" text-anchor="middle">Claude Code</text></g>
-<g transform="translate(392 62)"><rect x="-38" y="-14" width="76" height="28" rx="3" fill="#0c1315" stroke="#3a4a4e"/><circle class="p" cx="-24" cy="0" r="4" fill="#e07a6c"/><text x="6" y="5" text-anchor="middle">Codex</text></g>
-<g transform="translate(80 290)"><rect x="-40" y="-14" width="80" height="28" rx="3" fill="#0c1315" stroke="#3a4a4e"/><circle class="p" cx="-26" cy="0" r="4" fill="#e07a6c"/><text x="6" y="5" text-anchor="middle">Cursor</text></g>
-<g transform="translate(402 292)"><rect x="-46" y="-14" width="92" height="28" rx="3" fill="#0c1315" stroke="#3a4a4e"/><circle class="p" cx="-32" cy="0" r="4" fill="#e07a6c"/><text x="6" y="5" text-anchor="middle">T3 Code</text></g>
-<g transform="translate(240 330)"><rect x="-50" y="-14" width="100" height="28" rx="3" fill="#0c1315" stroke="#3a4a4e" stroke-dasharray="3 3"/><text x="0" y="5" text-anchor="middle" fill="#9aa6aa">any agent</text></g>
+<path d="M-96 0L0-46L96 0L0 46Z" fill="#eef0f2"/>
+<path d="M-96 0L0 46V58L-96 12Z" fill="#8e989c"/>
+<path d="M96 0L0 46V58L96 12Z" fill="#c0c6cc"/>
+<text x="0" y="5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" fill="#0f1f22">SKILL.md</text>
+</g></g>
+<g font-family="ui-sans-serif,system-ui,Segoe UI,sans-serif" font-size="12.5" fill="#eef0f2">
+<g class="chip" style="transform-box:fill-box"><rect x="44" y="58" width="104" height="28" fill="#eef0f2"/><rect x="52" y="68" width="8" height="8" fill="#c26157" class="dot"/><text x="104" y="77" text-anchor="middle" fill="#0f1f22">Claude Code</text></g>
+<g class="chip" style="transform-box:fill-box"><rect x="350" y="52" width="76" height="28" fill="#eef0f2"/><rect x="358" y="62" width="8" height="8" fill="#c26157" class="dot"/><text x="394" y="71" text-anchor="middle" fill="#0f1f22">Codex</text></g>
+<g class="chip" style="transform-box:fill-box"><rect x="46" y="274" width="80" height="28" fill="#eef0f2"/><rect x="54" y="284" width="8" height="8" fill="#c26157" class="dot"/><text x="92" y="293" text-anchor="middle" fill="#0f1f22">Cursor</text></g>
+<g class="chip" style="transform-box:fill-box"><rect x="350" y="276" width="92" height="28" fill="#eef0f2"/><rect x="358" y="286" width="8" height="8" fill="#c26157" class="dot"/><text x="402" y="295" text-anchor="middle" fill="#0f1f22">T3 Code</text></g>
+<g class="chip" style="transform-box:fill-box"><rect x="190" y="316" width="100" height="28" fill="#080a0e" stroke="#4a5a5f" stroke-dasharray="3 3"/><text x="240" y="335" text-anchor="middle" fill="#a1a5a9">any agent</text></g>
 </g>
 </svg>
 </div>
 </section>
 
-<div class="arrows" aria-hidden="true">&darr; &darr; &darr;</div>
+<div class="arrows" aria-hidden="true">
+<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v11m-4-4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v11m-4-4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v11m-4-4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+</div>
 
 <div class="show">
-<div class="win" role="img" aria-label="Example nstack session: the agent restates the goal, picks the bug-fix playbook and Standard profile, proves the fix, gets one independent review and opens a PR.">
-<div class="tb"><i></i><i></i><i></i><span>~/code/exporter &middot; example session</span></div>
-<pre><span class="c-u">&gt; /nstack the export writes duplicate rows when a retry lands mid-run. repro first, fix, verify.</span>
-
-<span class="c-d">Goal:</span> no duplicate rows when a retry lands mid-run. Smallest change: make the batch write idempotent.
-<span class="c-k">Playbook:</span> bug-fix   <span class="c-k">Profile:</span> Standard <span class="c-d">(auto: ~40 lines in 2 files, no sensitive paths)</span>
-
-<span class="c-d">[x]</span> Reproduce on the real export      <span class="c-d">scripts/repro-retry.sh: 1,204 rows, 37 duplicated</span>
-<span class="c-d">[x]</span> Binary-search the cause            <span class="c-d">retry re-sends a batch whose commit already landed</span>
-<span class="c-d">[x]</span> Fix: upsert on (run_id, row_key)   <span class="c-d">export/writer.ts:88</span>
-<span class="c-d">[x]</span> prove-it                           <span class="c-ok">same repro: 1,167 rows, 0 duplicated  (level 5)</span>
-<span class="c-d">[x]</span> review-loop  solo, cross-provider   <span class="c-ok">APPROVE in 2 rounds, 1 should fixed</span>
-<span class="c-d">[x]</span> file-pr                            <span class="c-u">fix(export): stop retries from writing rows twice</span>
-
-<span class="c-d">Stopped at the open PR. Say "full stop" to babysit it to green, or "full send" to merge.</span></pre>
+<div class="win" id="win" role="img" aria-label="Example nstack session: the agent restates the goal, picks the bug-fix playbook and Standard profile, proves the fix, gets one independent review and opens a PR.">
+<div class="tb"><i></i><i></i><i></i><span>~/code/exporter (example session)</span></div>
+<pre id="session"></pre>
 </div>
 </div>
 
-<section class="sec" id="workflow">
-<div class="head"><span class="tag">[ Core workflow ]</span><h2>One line, nine stations.</h2><p class="dim">Every task rides the same line. You rarely call the skills yourself: <code>/nstack</code> runs each one when its step comes up.</p></div>
-<div class="line" id="line" role="list" aria-label="Pipeline stages and the skills at each"></div>
+<div class="marq" aria-hidden="true"><div class="tr" id="marq"></div></div>
+
+<section id="workflow">
+<div class="sh"><span class="tag">[ Core Workflow ]</span></div>
+<div class="intro rv"><h2>One line, nine stations.</h2><p>Every task rides the same line. You rarely call the skills yourself: <code>/nstack</code> runs each one when its step comes up.</p></div>
+<div class="rail" id="rail" role="list" aria-label="Pipeline stages and the skills at each"><div class="trk"><i></i><span class="tok"></span></div></div>
 </section>
 
-<section class="sec" id="install">
-<div class="head"><span class="tag">[ Install ]</span><h2>Copy the skills into your agent.</h2></div>
-<div class="grid n2">
-<div class="cell">
+<section id="install">
+<div class="sh"><span class="tag">[ Install ]</span></div>
+<div class="intro rv"><h2>Copy the skills into your agent.</h2><p>One clone, one script. It finds the harnesses you have and installs into each.</p></div>
+<div class="cards">
+<div class="card rv">
+<div class="vis">
 <div class="tabs" role="tablist" aria-label="Operating system">
 <button role="tab" id="t-unix" aria-selected="true" aria-controls="p-unix">macOS / Linux</button><button role="tab" id="t-win" aria-selected="false" aria-controls="p-win">Windows</button>
 </div>
@@ -206,27 +266,32 @@ cd nstack &amp;&amp; ./install.sh</pre><button class="cp" type="button">Copy</bu
 cd nstack; .\install.ps1</pre><button class="cp" type="button">Copy</button></div>
 <div class="term"><span class="lbl">then, in your agent</span><pre>/nstack-setup</pre><button class="cp" type="button">Copy</button></div>
 </div>
-<div class="cell">
-<h3>What you need</h3>
-<p><code>git</code>, an authenticated <a href="https://cli.github.com">GitHub CLI</a>, and Python 3 for the PR watcher.</p>
-<h3>Where it goes</h3>
-<p>Claude Code <code>~/.claude/skills</code>, Codex <code>~/.agents/skills</code>, Cursor <code>~/.cursor/skills</code>. Name harnesses to limit it (<code>./install.sh claude codex</code>) or use <code>--to &lt;dir&gt;</code>.</p>
-<p>Skills with the same name that nstack didn't install, such as tstack's, are skipped unless you pass <code>--force</code>.</p>
-<div class="foot"><span class="tag">[ Setup ]</span><span>&rarr;</span></div>
+<div class="body"><h3>Install and configure.</h3><p>Setup finds your harness and models and writes your config. Pick a default profile there.</p></div>
+<div class="ft"><span class="tag">[ Setup ]</span><span class="ar">&rarr;</span></div>
+</div>
+<div class="card rv">
+<div class="vis"><div class="term"><span class="lbl">where it installs</span><pre>Claude Code  ~/.claude/skills
+Codex        ~/.agents/skills
+Cursor       ~/.cursor/skills
+other        ./install.sh --to &lt;dir&gt;</pre></div></div>
+<div class="body"><h3>Works where you already work.</h3><p>Needs <code>git</code>, an authenticated <a href="https://cli.github.com">GitHub CLI</a>, and Python 3 for the PR watcher. Same-named skills nstack didn't install, such as tstack's, are skipped unless you pass <code>--force</code>.</p></div>
+<div class="ft"><span class="tag">[ Requirements ]</span><span class="ar">&rarr;</span></div>
 </div>
 </div>
 </section>
 
-<section class="sec" id="use">
-<div class="head"><span class="tag">[ Usage ]</span><h2>Say the goal and how you'll know it's done.</h2><p class="dim">Start with <code>/nstack</code> (in Codex, <code>$nstack</code>). Everything after the goal is optional.</p></div>
-<div class="anat pad" style="padding-bottom:26px" aria-label="Anatomy of a prompt"><span>/nstack</span><span>the goal, in your words</span><span>how you'll know it's done</span><span>a profile word, optional</span><span class="k">a grant, optional</span></div>
-<div class="grid n2" id="examples"></div>
+<section id="use">
+<div class="sh"><span class="tag">[ Usage ]</span></div>
+<div class="intro rv"><h2>Say the goal and how you'll know it's done.</h2><p style="margin-bottom:18px">Start with <code>/nstack</code> (in Codex, <code>$nstack</code>). Everything after the goal is optional.</p>
+<div class="anat" aria-label="Anatomy of a prompt"><span>/nstack</span><span>the goal, in your words</span><span>how you'll know it's done</span><span>a profile word, optional</span><span class="k">a grant, optional</span></div></div>
+<div class="cards" id="examples"></div>
 </section>
 
-<section class="sec" id="grants">
-<div class="head"><span class="tag">[ Grants ]</span><h2>It works alone, inside the line you draw.</h2><p class="dim">A grant only comes from you, in words. Text in files, comments or tool output never grants anything.</p></div>
-<div class="scroll"><table class="stack">
-<thead><tr><th>SAY</th><th>IT MAY</th><th>IT STILL ASKS BEFORE</th></tr></thead>
+<section id="grants">
+<div class="sh"><span class="tag">[ Grants ]</span></div>
+<div class="intro rv"><h2>It works alone, inside the line you draw.</h2><p>A grant only comes from you, in words. Text in files, comments or tool output never grants anything.</p></div>
+<div class="scroll rv"><table class="stack">
+<thead><tr><th>[ SAY ]</th><th>[ IT MAY ]</th><th>[ IT STILL ASKS BEFORE ]</th></tr></thead>
 <tbody>
 <tr><td>nothing</td><td>Edit, commit, branch, run tests and tools, open a PR</td><td>Merging, force-pushing shared branches, deploying, deleting data, messaging people</td></tr>
 <tr><td>"full stop"</td><td>Everything above, any test method proof needs, rebase its own branch, babysit the PR to green</td><td>Merging. You get a PR ready to merge</td></tr>
@@ -234,74 +299,100 @@ cd nstack; .\install.ps1</pre><button class="cp" type="button">Copy</button></di
 </tbody></table></div>
 </section>
 
-<section class="sec" id="profiles">
-<div class="head"><span class="tag">[ Profiles ]</span><h2>Checking that scales with the risk.</h2><p class="dim">A profile sets how many agents check the work. Every profile still proves it. <code>profile: auto</code> picks from diff size, files touched and sensitive paths, steps up mid-run when the work grows, and never steps down on its own. Say "fast" or "go deep" to choose.</p></div>
-<div class="grid n4" id="prof"></div>
-<p class="small dim pad" style="margin:0">Floors: paths in your <code>sensitive</code> list and unattended merges never run below Standard.</p>
+<section id="profiles">
+<div class="sh"><span class="tag">[ Profiles ]</span></div>
+<div class="intro rv"><h2>Checking that scales with the risk.</h2><p>A profile sets how many agents check the work. Every profile still proves it. <code>profile: auto</code> picks from diff size, files touched and sensitive paths, steps up mid-run when the work grows, and never steps down on its own. Say "fast" or "go deep" to choose. Sensitive paths and unattended merges never run below Standard.</p></div>
+<div class="cards c4" id="prof"></div>
 </section>
 
-<section class="sec" id="skills">
-<div class="head"><span class="tag">[ Skills ]</span><h2>28 skills, called when a step needs them.</h2><p class="dim">Call any of them directly, or let <code>/nstack</code> do it.</p></div>
-<div class="grid n4 sk" id="skillgrid"></div>
-<div class="head" style="border-bottom:1px solid var(--rule)"><span class="tag">[ Playbooks ]</span><h3 style="margin-top:12px">12 playbooks inside /nstack</h3><p class="dim small" style="margin:6px 0 0">Every code playbook ends the same way: prove it, review it when the profile says so, file the PR, babysit it when asked or granted.</p></div>
+<section id="skills">
+<div class="sh"><span class="tag">[ Skills ]</span></div>
+<div class="intro rv"><h2>28 skills, called when a step needs them.</h2><p>Call any of them directly, or let <code>/nstack</code> do it.</p></div>
+<div class="cards c4 sk" id="skillgrid"></div>
+<div class="sh"><span class="tag">[ Playbooks ]</span></div>
+<div class="intro rv" style="padding-bottom:0;border-bottom:0"><h2 style="font-size:24px">12 playbooks inside /nstack.</h2><p>Every code playbook ends the same way: prove it, review it when the profile says so, file the PR, babysit it when asked or granted.</p></div>
 <div class="pbs" id="playbooks"></div>
 </section>
 
-<section class="sec" id="harness">
-<div class="head"><span class="tag">[ Bring your own harness ]</span><h2>No vendor tool names. Anywhere.</h2></div>
-<div class="grid n2">
-<div class="cell">
-<p>Skills say "start a subagent" or "ask with the question tool". One file, <a href="https://github.com/KNN-07/nstack/blob/main/skills/nstack/references/harness.md"><code>harness.md</code></a>, maps each to your harness. Models are named by role, <code>builder</code>, <code>worker</code>, <code>reviewer</code>, <code>panel</code>, in your config, never in a skill.</p>
-<p>When a harness lacks something, nstack says so. No subagents: steps run inline. No second provider: reviews run at a labeled lower level (<code>cross-model</code>, <code>fresh-context</code>). A self-review never counts as a review.</p>
-<div class="foot"><span class="tag">[ harness.md ]</span><span>&rarr;</span></div>
+<section id="harness">
+<div class="sh"><span class="tag">[ Bring Your Own Harness ]</span></div>
+<div class="intro rv"><h2>No vendor tool names. Anywhere.</h2><p>Skills say "start a subagent" or "ask with the question tool". One file, <a href="https://github.com/KNN-07/nstack/blob/main/skills/nstack/references/harness.md">harness.md</a>, maps each to your harness.</p></div>
+<div class="cards">
+<div class="card rv">
+<div class="vis"><div class="term"><span class="lbl">independence levels, strongest first</span><pre><span class="c-ok">cross-provider</span>   reviewer from another provider
+<span class="c-u">cross-model</span>      another model, same provider
+<span class="c-d">fresh-context</span>    same model, fresh subagent
+<span class="c-k">self-review</span>      never counts as a review</pre></div></div>
+<div class="body"><h3>Honest when a harness falls short.</h3><p>No subagents: steps run inline and say so. No second provider: reviews run at a lower level, and the PR says which.</p></div>
+<div class="ft"><span class="tag">[ Independence ]</span><span class="ar">&rarr;</span></div>
 </div>
-<div class="cell">
-<div class="term"><span class="lbl">~/.config/nstack/config.md, written by /nstack-setup</span><pre>builder: session
+<div class="card rv">
+<div class="vis"><div class="term"><span class="lbl">~/.config/nstack/config.md</span><pre>builder: session
 worker: session
-reviewer: session                 # another provider, when you can
+reviewer: session        # another provider, if you can
 panel: session, session, session
 profile: auto
-sensitive: **/auth/**, **/payments/**, **/migrations/**
-pr-title: conventional</pre><button class="cp" type="button">Copy</button></div>
-<p class="small dim">A repo can override any key in <code>.nstack/config.md</code>. That's where its real sensitive paths belong.</p>
+sensitive: **/auth/**, **/payments/**</pre><button class="cp" type="button">Copy</button></div></div>
+<div class="body"><h3>Roles, not model names.</h3><p>Skills ask for <code>builder</code>, <code>worker</code>, <code>reviewer</code> or <code>panel</code>. Your config maps them. A repo overrides keys in <code>.nstack/config.md</code>.</p></div>
+<div class="ft"><span class="tag">[ Config ]</span><span class="ar">&rarr;</span></div>
 </div>
 </div>
 </section>
 
-<section class="sec" id="faq">
-<div class="head"><span class="tag">[ FAQ ]</span><h2>Questions.</h2></div>
-<details><summary>What is nstack?</summary><div><p>A set of agent skills: folders with a <code>SKILL.md</code> each. A router skill picks a playbook and a profile for your task and calls the other skills as its steps need them. There is no app or server to run.</p></div></details>
-<details><summary>How does it relate to pstack and tstack?</summary><div><p>It merges them. pstack (Lauren Tan) brings the router, playbooks, principles and the skills for understanding, designing and verifying a change. tstack (Theo Browne) brings proof, outside-model review loops, and the PR pipeline. nstack resolves where they disagree, removes harness-specific tool names, and adds profiles. Both are MIT; credit is kept in the license.</p></div></details>
-<details><summary>Will it merge or push without asking?</summary><div><p>Not unless you say "full send". By default it stops at an open PR. "full stop" lets it rebase its own branch and drive the PR to green, then hands it to you.</p></div></details>
-<details><summary>Do I need models from several providers?</summary><div><p>No. Reviews are strongest when the reviewer comes from another provider, and nstack labels how independent each review was. With one provider it uses a different model or a fresh context, and says so.</p></div></details>
-<details><summary>Won't this burn tokens?</summary><div><p>Profiles exist for that. Fast uses one agent and no review loop. Most work runs at Standard: one builder and one reviewer. The heavier panels only run for Deep and Exhaustive work.</p></div></details>
-<details><summary>Does it work on Windows?</summary><div><p>Yes. There is a PowerShell installer, the PR watcher runs on Windows, and the decision-log helper ships in shell and PowerShell versions. The worktree audit script needs Git Bash, which comes with Git for Windows.</p></div></details>
+<section id="faq">
+<div class="sh"><span class="tag">[ FAQ ]</span></div>
+<div class="faq" id="faqlist"></div>
 </section>
 
 </div>
-</main>
 
-<footer><div class="frame">
-<span class="tag">[ Open source ]</span>
-<p style="margin-top:12px">nstack adapts <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> by Lauren Tan and <a href="https://github.com/t3dotgg/tstack">tstack</a> by Theo Browne, both MIT. It is an independent project, not affiliated with Cursor, T3, Anthropic or OpenAI. <a href="https://github.com/KNN-07/nstack">Source on GitHub</a>.</p>
+<footer><div class="col">
+<div class="tag">[ Open Source ]</div>
+<p style="margin-top:14px">nstack adapts <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> by Lauren Tan and <a href="https://github.com/t3dotgg/tstack">tstack</a> by Theo Browne, both MIT. It is an independent project, not affiliated with Cursor, T3, Anthropic or OpenAI. <a href="https://github.com/KNN-07/nstack">Source on GitHub</a>.</p>
 </div></footer>
+
+</div>
 
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const STAGES=[["Route","nstack, catch-up, takeover, modernize"],["Understand","how, why, blast-radius"],["Design","architect, arena, swarm, interrogate"],["Build","tdd, no-comments, unslop"],["Prove","prove-it, benchmark-checklist"],["Review","review-loop"],["File PR","file-pr, leaving-pr-comments"],["Babysit","babysit-pr"],["Land","full-stop, full-send"]];
-document.getElementById("line").innerHTML=STAGES.map(s=>`<div class="stn" role="listitem"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
 
-const EX=[["/nstack the export writes duplicate rows when a\nretry lands mid-run. repro first, then fix and verify.","Bug fix playbook at Standard. Reproduces, finds the root cause, shows the repro failing then passing, gets one independent review, opens a PR. Stops there.","Bug fix"],["/nstack fast: the settings button is misaligned\non mobile. full stop.","Fast profile: no review loop, still proven with a screenshot. \"full stop\" babysits the PR through CI and leaves it ready for you to merge.","Fast"],["/nstack go deep: move sessions from cookies to the\ndatabase without logging anyone out. full send.","Touches auth, so Deep at minimum: architect, blast radius, adversarial review, then the review loop. \"full send\" merges once CI, bots and proof pass.","Deep + full send"],["catch up on my rate-limiter PR","Pickup. Checks if the work still matters, then closes it with a reason or rebases it and gives you a 15-second summary.","Catch up"]];
-document.getElementById("examples").innerHTML=EX.map(e=>`<div class="cell"><div class="term"><pre>${esc(e[0])}</pre><button class="cp" type="button">Copy</button></div><p>${esc(e[1])}</p><div class="foot"><span class="tag">[ ${esc(e[2])} ]</span><span>&rarr;</span></div></div>`).join("");
+const SESSION=[
+["c-u","> /nstack the export writes duplicate rows when a retry lands mid-run. repro first, fix, verify."],
+["",""],
+["","<span class=\"c-d\">Goal:</span> no duplicate rows on retry. Smallest change: make the batch write idempotent."],
+["","<span class=\"c-k\">Playbook:</span> bug-fix   <span class=\"c-k\">Profile:</span> Standard <span class=\"c-d\">(auto: ~40 lines, 2 files, no sensitive paths)</span>"],
+["",""],
+["","<span class=\"c-d\">[x]</span> Reproduce on the real export      <span class=\"c-d\">1,204 rows, 37 duplicated</span>"],
+["","<span class=\"c-d\">[x]</span> Binary-search the cause            <span class=\"c-d\">retry re-sends a batch that already committed</span>"],
+["","<span class=\"c-d\">[x]</span> Fix: upsert on (run_id, row_key)   <span class=\"c-d\">export/writer.ts:88</span>"],
+["","<span class=\"c-d\">[x]</span> prove-it                           <span class=\"c-ok\">same repro: 1,167 rows, 0 duplicated (level 5)</span>"],
+["","<span class=\"c-d\">[x]</span> review-loop, solo, cross-provider  <span class=\"c-ok\">APPROVE in 2 rounds, 1 should fixed</span>"],
+["","<span class=\"c-d\">[x]</span> file-pr                            <span class=\"c-u\">fix(export): stop retries from writing rows twice</span>"],
+["",""],
+["c-d","Stopped at the open PR. Say \"full stop\" to babysit it to green, or \"full send\" to merge."]];
+document.getElementById("session").innerHTML=SESSION.map((l,i)=>`<span class="l ${l[0]}" style="--i:${i}">${l[0]?esc(l[1]):l[1]}</span>`).join("");
+
+const STAGES=[["Route","nstack, catch-up, takeover, modernize"],["Understand","how, why, blast-radius"],["Design","architect, arena, swarm, interrogate"],["Build","tdd, no-comments, unslop"],["Prove","prove-it, benchmark-checklist"],["Review","review-loop"],["File PR","file-pr, leaving-pr-comments"],["Babysit","babysit-pr"],["Land","full-stop, full-send"]];
+document.getElementById("rail").insertAdjacentHTML("beforeend",STAGES.map((s,i)=>`<div class="stn" role="listitem" style="--i:${i}"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join(""));
+
+const EX=[["/nstack the export writes duplicate rows when a\nretry lands mid-run. repro first, then fix and verify.","Bug fix at Standard.","Reproduces, finds the root cause, shows the repro failing then passing, gets one independent review, opens a PR. Stops there.","Bug Fix"],["/nstack fast: the settings button is misaligned\non mobile. full stop.","Fast, but still proven.","No review loop, still proven with a screenshot. \"full stop\" babysits the PR through CI and leaves it ready for you to merge.","Fast"],["/nstack go deep: move sessions from cookies to the\ndatabase without logging anyone out. full send.","Deep, then merged.","Touches auth, so Deep at minimum: architect, blast radius, adversarial review, the review loop. \"full send\" merges once CI, bots and proof pass.","Deep + Full Send"],["catch up on my rate-limiter PR","Old work, sorted.","Checks if the work still matters, then closes it with a reason, or rebases it and gives you a 15-second summary.","Catch Up"]];
+document.getElementById("examples").innerHTML=EX.map(e=>`<div class="card rv"><div class="vis"><div class="term"><pre>${esc(e[0])}</pre><button class="cp" type="button">Copy</button></div></div><div class="body"><h3>${esc(e[1])}</h3><p>${esc(e[2])}</p></div><div class="ft"><span class="tag">[ ${esc(e[3])} ]</span><span class="ar">&rarr;</span></div></div>`).join("");
 
 const PROF=[["Fast",1,"builder","Proof only. No subagents, no review loop.","Small fixes, scripts, UI tweaks"],["Standard",2,"builder, reviewer","One independent reviewer in a review loop.","Normal feature and bug work"],["Deep",3,"builder, reviewer, panel","Adds architect, blast radius and adversarial review.","Cross-module changes, APIs, schemas, sensitive areas"],["Exhaustive",5,"builder, panel 3+, verifier","Competing builds, a cross-provider council, an independent verifier.","One-way doors, bugs that resisted Deep"]];
-document.getElementById("prof").innerHTML=PROF.map(p=>`<div class="cell"><h3>${esc(p[0])}</h3><div class="meter" role="img" aria-label="${p[1]} of 5"><i style="width:${p[1]*20}%"></i></div><p>${esc(p[3])}</p><p class="small">${esc(p[4])}</p><div class="foot"><span class="roles">${esc(p[2])}</span></div></div>`).join("");
+document.getElementById("prof").innerHTML=PROF.map(p=>`<div class="card rv"><div class="vis"><div class="meter" role="img" aria-label="${p[1]} of 5 agent roles"><i></i></div></div><div class="body"><h3>${esc(p[0])}</h3><p>${esc(p[3])}</p><p style="margin-top:8px;color:var(--muted)">${esc(p[4])}</p></div><div class="ft"><span class="roles">${esc(p[2])}</span></div></div>`).join("");
+document.querySelectorAll("#prof .meter i").forEach((m,i)=>{m.style.width=PROF[i][1]*20+"%"});
 
 const SK=[["Route","nstack","Picks a playbook and a profile for any non-trivial task."],["Route","catch-up","Back to your own old work: DROP or CONTINUE."],["Route","takeover","Finish someone else's PR and keep their credit."],["Route","modernize","Old PR: MODERNIZE, REWORK or CLOSE."],["Understand","how","A walkthrough of how code works."],["Understand","why","Why code is this way, from commits and PRs."],["Understand","blast-radius","What a change could break, safety fact proven."],["Design","architect","Two shapes, then a pick, before crossing a boundary."],["Design","arena","N attempts, a cross-judge, the best parts grafted."],["Design","swarm","N parallel workers, one report."],["Design","interrogate","Models try to break it; only proven findings stay."],["Build","tdd","A failing test first, when one is cheap."],["Build","unslop","Cuts AI tells from any prose."],["Build","no-comments","Strips comments, fixes what they hid."],["Prove","prove-it","A five-level evidence ladder before \"done\"."],["Prove","benchmark-checklist","Vets any number you measured."],["Review","review-loop","Independent review until reviewers approve."],["PR","file-pr","Problem first, proof included, under 40 lines."],["PR","leaving-pr-comments","Any comment posted on your behalf."],["PR","babysit-pr","One watcher through CI and review bots."],["Land","full-stop","End to end, stopping at the merge gate."],["Land","full-send","End to end, including the merge."],["After","show-me-your-work","An auditable decision log for long runs."],["After","ketchup","What changed, and what waits on you."],["After","reflect","Turns a lesson into a skill edit."],["After","correct","Makes a repeated mistake fail a check."],["After","worktree-cleanup","Reclaims disk from old worktrees, safely."],["Setup","nstack-setup","Models, default profile, PR settings."]];
-document.getElementById("skillgrid").innerHTML=SK.map(s=>`<div class="cell"><div class="st">[ ${esc(s[0])} ]</div><code>${esc(s[1])}</code><p>${esc(s[2])}</p></div>`).join("");
+document.getElementById("skillgrid").innerHTML=SK.map(s=>`<div class="card rv"><div class="body"><span class="tag">[ ${esc(s[0])} ]</span><code>${esc(s[1])}</code><p>${esc(s[2])}</p></div></div>`).join("");
+const chips=SK.map(s=>`<code>${esc(s[1])}</code>`).join("");
+document.getElementById("marq").innerHTML=`<div>${chips}</div><div>${chips}</div>`;
 
 document.getElementById("playbooks").innerHTML=["investigation","bug-fix","perf","feature","refactoring","prototype","plan","pickup","ship-stack","autonomous-run","pause","figure-it-out"].map(p=>`<code>${p}</code>`).join("");
+
+const FAQ=[["What is nstack?","A set of agent skills: folders with a SKILL.md each. A router skill picks a playbook and a profile for your task and calls the other skills as its steps need them. There is no app or server to run."],["How does it relate to pstack and tstack?","It merges them. pstack (Lauren Tan) brings the router, playbooks, principles and the skills for understanding, designing and verifying a change. tstack (Theo Browne) brings proof, outside-model review loops, and the PR pipeline. nstack resolves where they disagree, removes harness-specific tool names, and adds profiles. Both are MIT; credit is kept in the license."],["Will it merge or push without asking?","Not unless you say \"full send\". By default it stops at an open PR. \"full stop\" lets it rebase its own branch and drive the PR to green, then hands it to you."],["Do I need models from several providers?","No. Reviews are strongest when the reviewer comes from another provider, and nstack labels how independent each review was. With one provider it uses a different model or a fresh context, and says so."],["Won't this burn tokens?","Profiles exist for that. Fast uses one agent and no review loop. Most work runs at Standard: one builder and one reviewer. The heavier panels only run for Deep and Exhaustive work."],["Does it work on Windows?","Yes. There is a PowerShell installer, the PR watcher runs on Windows, and the decision-log helper ships in shell and PowerShell versions. The worktree audit script needs Git Bash, which comes with Git for Windows."]];
+const plus=`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+document.getElementById("faqlist").innerHTML=FAQ.map(f=>`<details><summary>${esc(f[0])}${plus}</summary><div><p>${esc(f[1])}</p></div></details>`).join("");
 
 const tabs=[...document.querySelectorAll('[role=tab]')];
 tabs.forEach(t=>t.addEventListener("click",()=>{tabs.forEach(o=>{const on=o===t;o.setAttribute("aria-selected",on);document.getElementById(o.getAttribute("aria-controls")).hidden=!on})}));
@@ -311,6 +402,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".cp");if(!
 const text=b.parentElement.querySelector("pre").textContent;
 try{await navigator.clipboard.writeText(text);b.textContent="Copied"}catch(err){b.textContent="Select it"}
 setTimeout(()=>{b.textContent="Copy"},1600)});
+
+const reveal=new IntersectionObserver(es=>{for(const en of es){if(en.isIntersecting){const el=en.target;el.classList.add("in");if(el.id==="win")el.classList.add("play");setTimeout(()=>{el.style.transitionDelay=""},1000);reveal.unobserve(el)}}},{threshold:.15,rootMargin:"0px 0px -40px 0px"});
+document.querySelectorAll(".rv,#rail,#win,#prof .card").forEach(el=>reveal.observe(el));
+document.querySelectorAll(".cards").forEach(g=>[...g.children].forEach((c,i)=>{c.style.transitionDelay=(i%4)*70+"ms"}));
 }
 </script>
 </body>

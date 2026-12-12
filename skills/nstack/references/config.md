@@ -35,6 +35,10 @@ pr-title: conventional            # conventional | repo (copy recent merged titl
 tests-bar: repo                   # repo | none. "repo" keeps a new test only if it clears the repo's testing bar
 merge-method: repo                # repo | squash | merge | rebase
 
+# new work (brainstorm, write-plan)
+design-dir: docs/design           # where design docs go
+plan-dir: docs/plans              # where implementation plans go
+
 ```
 
 A line the file does not have keeps its default. Unknown keys are ignored. `sensitive` is a comma-separated list of path globs; a repo's `.nstack/config.md` usually sets its own. The profile decides when review-loop, the council and the decision trail run, so there are no separate keys for them.

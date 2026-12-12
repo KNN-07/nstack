@@ -7,6 +7,13 @@ description: Rigorous engineering mode. Routes a task to a playbook, runs the ot
 
 Other nstack skills live at `../<name>/SKILL.md` from this file. Playbooks live at `playbooks/<name>.md`. To run another nstack skill, read its SKILL.md and follow it, whether or not your harness lists it.
 
+## Modes
+
+This router is for work on code that already exists. Two other modes share its skills and grants:
+
+- **greenfield**: no code yet, and the goal is a product that will keep growing. Read `../greenfield/SKILL.md` and follow it instead of this file.
+- **hackathon**: a demo against a deadline, or "as fast as possible". Read `../hackathon/SKILL.md` and follow it instead of this file.
+
 ## Start of every run
 
 1. Read `references/harness.md` once per session and find your harness. It maps each capability named here (start a subagent, ask the user, keep a todo list, wait on an event, pick a model) to a real tool. Never pass a tool a field it rejects.
@@ -19,9 +26,11 @@ Other nstack skills live at `../<name>/SKILL.md` from this file. Playbooks live 
 
 Each trigger fires on every run, whatever the playbook. The profile can turn off the review and design steps below where `references/profiles.md` says "no". It never turns off proof.
 
+- Building something new whose request leaves open what gets built: **brainstorm** first.
 - Code: name the data shape first. Crossing a function boundary: **architect**. Fan-out: **swarm**. A bakeoff between shapes: **arena**. A contested design: **interrogate**.
 - A fork you could settle by running something: prototype it per `playbooks/prototype.md`. Do not ask.
 - Before you say "done": **prove-it**. A self-report, a green mocked test, or "it compiles" is not proof.
+- A first production deploy, a release with a schema migration, or a deploy the user wants watched: **launch-check**.
 - Prose, your reply included: **unslop**.
 - Before review: **no-comments**.
 - A number you measured: **benchmark-checklist**.

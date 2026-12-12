@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness: one skill set for any coding agent</title>
+<meta name="description" content="How nstack maps capabilities to Claude Code, Codex, Cursor and T3 Code, labels review independence, and maps roles to models in one config file.">
+<meta name="theme-color" content="#080a0e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="canonical" href="https://knn-07.github.io/nstack/harness.html">
+<meta property="og:title" content="Harness: one skill set for any coding agent">
+<meta property="og:description" content="How nstack maps capabilities to Claude Code, Codex, Cursor and T3 Code, labels review independence, and maps roles to models in one config file.">
+<meta property="og:url" content="https://knn-07.github.io/nstack/harness.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nstack">
+<meta property="og:image" content="https://knn-07.github.io/nstack/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nstack: agent skills from first read to merged PR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Harness: one skill set for any coding agent">
+<meta name="twitter:description" content="How nstack maps capabilities to Claude Code, Codex, Cursor and T3 Code, labels review independence, and maps roles to models in one config file.">
+<meta name="twitter:image" content="https://knn-07.github.io/nstack/og.png">
+<meta name="twitter:image:alt" content="nstack: agent skills from first read to merged PR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="page">
+<header class="top"><nav aria-label="Main">
+<a class="logo" href="./"><svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path d="M1.5 15V1.5h2.8l7.6 9.6V1.5h2.6" fill="none" stroke="#eef0f2" stroke-width="2.2" stroke-linejoin="round"/><rect x="17" y="11" width="5.5" height="4" fill="#c26157"/></svg>nstack</a>
+<a class="nl" href="usage.html">Usage</a><a class="nl" href="modes.html">Modes</a><a class="nl" href="workflows.html">Workflows</a><a class="nl" href="skills.html">Skills</a><a class="nl" href="harness.html" aria-current="page">Harness</a>
+<span class="spacer"></span>
+<a class="btn dk" href="https://github.com/KNN-07/nstack"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
+<a class="btn" href="./#install">Install<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8m-3.5-3.5L7 9l3.5-3.5M1.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+</nav>
+<nav class="subnav" aria-label="Pages"><a href="./">Home</a><a href="usage.html">Usage</a><a href="modes.html">Modes</a><a href="workflows.html">Workflows</a><a href="skills.html">Skills</a><a href="harness.html" aria-current="page">Harness</a></nav>
+</header>
+
+<div class="col">
+
+<section class="phead">
+<div class="tag">[ Harness ]</div>
+<h1>No vendor tool names. Anywhere.</h1>
+<p>Skills say "start a subagent", "ask with the question tool" or "drive a browser". One file, <a href="https://github.com/KNN-07/nstack/blob/main/skills/nstack/references/harness.md" style="text-decoration:underline;text-underline-offset:3px">harness.md</a>, maps each capability to Claude Code, Codex, Cursor and T3 Code, with a fallback for any other agent.</p>
+</section>
+
+<section id="harness">
+<div class="cards">
+<div class="card rv">
+<div class="vis"><div class="term"><span class="lbl">independence levels, strongest first</span><pre><span class="c-ok">cross-provider</span>   reviewer from another provider
+<span class="c-u">cross-model</span>      another model, same provider
+<span class="c-d">fresh-context</span>    same model, fresh subagent
+<span class="c-k">self-review</span>      never counts as a review</pre></div></div>
+<div class="body"><h3>Honest when a harness falls short.</h3><p>No subagents: steps run inline and say so. No second provider: reviews run at a lower level, and the PR says which.</p></div>
+<div class="ft"><span class="tag">[ Independence ]</span><span class="ar">&rarr;</span></div>
+</div>
+<div class="card rv">
+<div class="vis"><div class="term"><span class="lbl">~/.config/nstack/config.md</span><pre>builder: session
+worker: session
+reviewer: session        # another provider, if you can
+panel: session, session, session
+profile: auto
+sensitive: **/auth/**, **/payments/**</pre><button class="cp" type="button">Copy</button></div></div>
+<div class="body"><h3>Roles, not model names.</h3><p>Skills ask for <code>builder</code>, <code>worker</code>, <code>reviewer</code> or <code>panel</code>. Your config maps them. A repo overrides keys in <code>.nstack/config.md</code>.</p></div>
+<div class="ft"><span class="tag">[ Config ]</span><span class="ar">&rarr;</span></div>
+</div>
+</div>
+</section>
+
+<nav class="next" aria-label="More pages"><a href="skills.html"><span>[ Back ]</span><b>Skills</b></a><a href="./#install"><span>[ Next ]</span><b>Install</b></a></nav>
+
+</div>
+
+<footer><div class="col">
+<div class="tag">[ Open Source ]</div>
+<p style="margin-top:14px">nstack adapts <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> by Lauren Tan, <a href="https://github.com/t3dotgg/tstack">tstack</a> by Theo Browne, <a href="https://github.com/obra/superpowers">superpowers</a> by Jesse Vincent and <a href="https://github.com/affaan-m/ECC">ECC</a> by Affaan Mustafa, all MIT. It is an independent project, not affiliated with Cursor, T3, Anthropic or OpenAI; their names and logos belong to them and appear only to show which harnesses nstack installs into. <a href="https://github.com/KNN-07/nstack">Source on GitHub</a>.</p>
+</div></footer>
+
+</div>
+<script src="site.js"></script>
+<script>
+NS.init();
+</script>
+</body>
+</html>

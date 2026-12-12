@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflows: what nstack runs, step by step</title>
+<meta name="description" content="Swimlane diagrams of nstack workflows: bug fix, feature, full send, catch up, perf climb, migration, greenfield and hackathon.">
+<meta name="theme-color" content="#080a0e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="canonical" href="https://knn-07.github.io/nstack/workflows.html">
+<meta property="og:title" content="Workflows: what nstack runs, step by step">
+<meta property="og:description" content="Swimlane diagrams of nstack workflows: bug fix, feature, full send, catch up, perf climb, migration, greenfield and hackathon.">
+<meta property="og:url" content="https://knn-07.github.io/nstack/workflows.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nstack">
+<meta property="og:image" content="https://knn-07.github.io/nstack/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nstack: agent skills from first read to merged PR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workflows: what nstack runs, step by step">
+<meta name="twitter:description" content="Swimlane diagrams of nstack workflows: bug fix, feature, full send, catch up, perf climb, migration, greenfield and hackathon.">
+<meta name="twitter:image" content="https://knn-07.github.io/nstack/og.png">
+<meta name="twitter:image:alt" content="nstack: agent skills from first read to merged PR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="page">
+<header class="top"><nav aria-label="Main">
+<a class="logo" href="./"><svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path d="M1.5 15V1.5h2.8l7.6 9.6V1.5h2.6" fill="none" stroke="#eef0f2" stroke-width="2.2" stroke-linejoin="round"/><rect x="17" y="11" width="5.5" height="4" fill="#c26157"/></svg>nstack</a>
+<a class="nl" href="usage.html">Usage</a><a class="nl" href="modes.html">Modes</a><a class="nl" href="workflows.html" aria-current="page">Workflows</a><a class="nl" href="skills.html">Skills</a><a class="nl" href="harness.html">Harness</a>
+<span class="spacer"></span>
+<a class="btn dk" href="https://github.com/KNN-07/nstack"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
+<a class="btn" href="./#install">Install<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8m-3.5-3.5L7 9l3.5-3.5M1.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+</nav>
+<nav class="subnav" aria-label="Pages"><a href="./">Home</a><a href="usage.html">Usage</a><a href="modes.html">Modes</a><a href="workflows.html" aria-current="page">Workflows</a><a href="skills.html">Skills</a><a href="harness.html">Harness</a></nav>
+</header>
+
+<div class="col">
+
+<section class="phead">
+<div class="tag">[ Workflows ]</div>
+<h1>What actually runs, step by step.</h1>
+<p>Each row is a role. Solid arrows are the main path, <span style="color:var(--coral)">coral dashed arrows</span> loop back, and grey dashed arrows are a branch not taken. Pick a workflow.</p>
+</section>
+
+<section id="workflows">
+<div class="wtabs" id="wtabs" role="tablist" aria-label="Example workflows"></div>
+<div class="wf" id="wf"><svg id="wfsvg" role="img"></svg></div>
+<div class="wfl" id="wfl"></div>
+<div class="cards c3" id="wfd"></div>
+</section>
+
+<nav class="next" aria-label="More pages"><a href="modes.html"><span>[ Back ]</span><b>Modes</b></a><a href="skills.html"><span>[ Next ]</span><b>Skills</b></a></nav>
+
+</div>
+
+<footer><div class="col">
+<div class="tag">[ Open Source ]</div>
+<p style="margin-top:14px">nstack adapts <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> by Lauren Tan, <a href="https://github.com/t3dotgg/tstack">tstack</a> by Theo Browne, <a href="https://github.com/obra/superpowers">superpowers</a> by Jesse Vincent and <a href="https://github.com/affaan-m/ECC">ECC</a> by Affaan Mustafa, all MIT. It is an independent project, not affiliated with Cursor, T3, Anthropic or OpenAI; their names and logos belong to them and appear only to show which harnesses nstack installs into. <a href="https://github.com/KNN-07/nstack">Source on GitHub</a>.</p>
+</div></footer>
+
+</div>
+<script src="site.js"></script>
+<script>
+{
+const esc=NS.esc;
+const LANES={Y:"You",B:"Builder",P:"Panel",R:"Reviewer",V:"Verifier",G:"GitHub"};
+const ORDER=["Y","B","P","R","V","G"];
+const WF=[
+{t:"Bug fix",s:"Standard",
+n:[[0,"Y","Prompt","/nstack ..."],[1,"B","Route","bug-fix"],[2,"B","Reproduce","repro script"],[3,"B","Find the cause","why · bisect"],[4,"B","Fix","tdd"],[5,"B","Prove","prove-it L5"],[6,"R","Review","review-loop"],[7,"G","PR open","file-pr"]],
+e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7,"APPROVE"],[6,4,"CHANGES","b"]],main:[0,1,2,3,4,5,6,7],
+d:["/nstack the export writes duplicate rows when a\nretry lands mid-run. repro first, then fix and verify.","Standard (auto)","none",["builder","reviewer"],"An open PR whose Verification section shows the repro failing before the fix and passing after. It stops there."]},
+{t:"Feature",s:"Deep · full stop",
+n:[[0,"Y","Prompt","/nstack go deep"],[1,"B","Shape it","architect"],[2,"B","Build","builder"],[3,"P","Break it","interrogate"],[4,"B","Prove","prove-it"],[5,"R","Review","review-loop"],[6,"G","CI + bots","babysit-pr"],[7,"Y","You merge","ready"]],
+e:[[0,1],[1,2],[2,3],[3,4,"no finding"],[4,5],[5,6,"file-pr"],[6,7,"green"],[3,2,"proven finding","b"],[6,4,"CI red","b"]],main:[0,1,2,3,4,5,6,7],
+d:["/nstack go deep: add CSV and JSON export to reports,\nbehind a flag. full stop.","Deep","full stop",["builder","panel","reviewer"],"A PR driven to green through CI and bot review, ready for you to merge. It never merges on its own."]},
+{t:"Tiny fix",s:"full send",
+n:[[0,"Y","Prompt","... full send"],[1,"B","Route","Standard floor"],[2,"B","Fix","bug-fix"],[3,"B","Prove","prove-it"],[4,"R","Review","review-loop"],[5,"G","CI + bots","pr-wait"],[6,"B","Fix findings","babysit-pr"],[7,"G","Merged","merge gate"]],
+e:[[0,1],[1,2],[2,3],[3,4],[4,5,"file-pr"],[5,6,"red"],[5,7,"green"],[6,5,"push","b"]],main:[0,1,2,3,4,5,7],
+d:["/nstack fix the typo in the --dry-run help text.\nfull send.","Fast, raised to Standard","full send",["builder","reviewer"],"A merged PR. Unattended merges never run below Standard, so even a typo gets one independent review first."]},
+{t:"Catch up",s:"pickup",
+n:[[0,"Y","Prompt","catch up on ..."],[1,"B","Check","catch-up"],[2,"B","Still needed?","live GitHub"],[3,"G","Close PR","with a reason"],[4,"B","Clean up","by handle"],[5,"Y","Receipt","settled"],[3,"B","Modernize","rebase"],[4,"G","Push","with lease"],[6,"Y","Summary","15 seconds"]],
+e:[[0,1],[1,2],[2,3,"DROP","x"],[3,4,null,"x"],[4,5,null,"x"],[2,6,"CONTINUE"],[6,7],[7,8]],main:[0,1,2,6,7,8],
+d:["catch up on my rate-limiter PR","none (pickup)","catch up",["builder"],"Either a closed PR with a reason and nothing left running, or a rebased branch and a summary you can read in 15 seconds."]},
+{t:"Perf climb",s:"run until done",
+n:[[0,"Y","Prompt","run until done"],[1,"B","Harness","build the lever"],[2,"B","Baseline","benchmark"],[3,"B","Hypothesis","one change"],[4,"B","Measure","vs baseline"],[5,"B","Keep or revert","trail row"],[6,"R","Review","review-loop"],[7,"G","PR open","one number"]],
+e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6,"target hit"],[6,7],[5,3,"next idea","b"]],main:[0,1,2,3,4,5,6,7],
+d:["/nstack p95 for /search is 900 ms. get it under\n300 ms. run until done.","Standard","keep going",["builder","reviewer"],"A decision log of every attempt, only the wins that beat the noise, and a PR with one vetted number."]},
+{t:"Migration",s:"Exhaustive",
+n:[[0,"Y","Prompt","be exhaustive"],[1,"B","Plan","figure-it-out"],[2,"P","3 builds","arena",3],[3,"B","Judge + graft","cross-judge"],[4,"P","Break it","interrogate"],[5,"R","Council","3 providers",3],[6,"V","Verify","as a user"],[7,"G","PR open","trail + table"]],
+e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6,"APPROVE"],[6,7,"PASS"],[5,3,"CHANGES","b"]],main:[0,1,2,3,4,5,6,7],
+d:["/nstack be exhaustive: migrate user IDs from int to\nUUID across services.","Exhaustive","none",["builder","panel 3+","verifier"],"One PR built from the best of three attempts, reviewed by a council, verified by an agent that did not write it, with a committed decision log."]},
+{t:"Greenfield",s:"new product",
+n:[[0,"Y","Prompt","/greenfield ..."],[1,"B","Shape","brainstorm"],[2,"Y","Approve","design doc"],[3,"B","Choose","architect"],[4,"B","Scaffold","skeleton + CI"],[5,"B","Slice","run-plan"],[6,"R","Review","review-loop"],[7,"G","PR per slice","file-pr"]],
+e:[[0,1],[1,2],[2,3],[3,4],[4,5,"on main"],[5,6],[6,7,"APPROVE"],[6,5,"CHANGES","b"],[7,5,"next slice","b"]],main:[0,1,2,3,4,5,6,7],
+d:["/greenfield a habit tracker for my running club.\nmembers log runs and see a weekly leaderboard.","Auto, per slice","none",["builder","reviewer"],"A design doc you approved, a walking skeleton with CI on main, and one PR per slice until the success check holds."]},
+{t:"Hackathon",s:"6 hours",
+n:[[0,"Y","Prompt","/hackathon 6h"],[1,"B","Brief","HACKATHON.md"],[2,"B","Skeleton","deploy early"],[3,"B","Slice","demo path first"],[4,"B","Walk it","in the app"],[5,"B","Freeze","at 70%"],[6,"R","Evaluate","eval-loop"],[7,"Y","Demo","DEMO.md"]],
+e:[[0,1],[1,2],[2,3],[3,4],[4,5,"time"],[5,6],[6,7,"PASS"],[4,3,"next slice","b"],[6,5,"FAIL","b"]],main:[0,1,2,3,4,5,6,7],
+d:["/hackathon 6 hours: a web app that turns a meeting\nrecording into action items. deploy it to vercel.","Fast","deploy it",["builder","worker","reviewer"],"A deployed demo, a demo script with a fallback, and HACKS.md listing every shortcut. Commits on main, no PRs."]}];
+let cur=0;
+const wfBox=document.getElementById("wf"),wfSvg=document.getElementById("wfsvg"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wt=document.getElementById("wtabs");
+wt.innerHTML=WF.map((w,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-i="${i}">${esc(w.t)}<span>${esc(w.s)}</span></button>`).join("");
+function drawWF(anim){
+const w=WF[cur],lanes=ORDER.filter(k=>w.n.some(n=>n[1]===k)),cols=Math.max(...w.n.map(n=>n[0]))+1;
+const W=Math.max(wfBox.clientWidth,640),LW=104,PR=20,CW=Math.max(124,(W-LW-PR)/cols),NW=Math.min(150,CW-22),NH=46,LH=82,BUS=30;
+const SW=Math.round(LW+cols*CW+PR),SH=lanes.length*LH+BUS;
+const P=n=>({x:LW+n[0]*CW+(CW-NW)/2,y:lanes.indexOf(n[1])*LH+(LH-NH)/2});
+let o=`<defs>${[["mf","#c0c6cc"],["mb","#c26157"],["mx","#5b6a6e"]].map(m=>`<marker id="${m[0]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${m[1]}"/></marker>`).join("")}</defs>`;
+lanes.forEach((k,i)=>{o+=`<rect x="0" y="${i*LH}" width="${SW}" height="${LH}" fill="${i%2?"#0b0f13":"#080a0e"}"/><line x1="0" x2="${SW}" y1="${(i+1)*LH}" y2="${(i+1)*LH}" stroke="#1c2528"/><text x="18" y="${i*LH+LH/2+4}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.6" font-weight="500" letter-spacing=".72" fill="#c26157">[ ${LANES[k]} ]</text>`});
+o+=`<line x1="${LW}" x2="${LW}" y1="0" y2="${SH}" stroke="#283336"/>`;
+const labels=[],mainSeg=[];let bk=0;
+w.e.forEach(e=>{const A=w.n[e[0]],B=w.n[e[1]],a=P(A),b=P(B),kind=e[3]||"f",dl=A[0]*110+120;let d,lx,ly;
+if(kind==="b"){const sx=a.x+NW/2,sy=a.y+NH,tx=b.x+NW/2+10,ty=b.y+NH,by=SH-12-bk*8,r=8;bk++;
+d=`M${sx} ${sy}V${by-r}Q${sx} ${by} ${sx-r} ${by}H${tx+r}Q${tx} ${by} ${tx} ${by-r}V${ty+3}`;lx=(sx+tx)/2;ly=by-6;
+o+=`<path class="ed" style="--dl:${dl+500}ms" d="${d}" fill="none" stroke="#c26157" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#mb)"/>`;}
+else{const x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2,mx=(x1+x2)/2;d=`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2-3} ${y2}`;lx=mx;ly=y1===y2?y1-NH/2-5:(y1+y2)/2-7;
+if(kind==="x")o+=`<path class="ed" style="--dl:${dl}ms" d="${d}" fill="none" stroke="#5b6a6e" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#mx)"/>`;
+else o+=`<path class="eg" data-k="${e[0]}-${e[1]}" style="--dl:${dl}ms" d="${d}" fill="none" stroke="#c0c6cc" stroke-width="1.4" marker-end="url(#mf)"/>`;}
+if(e[2])labels.push([lx,ly,e[2],kind,dl]);});
+for(let i=0;i<w.main.length-1;i++){const pth=o.match(new RegExp(`data-k="${w.main[i]}-${w.main[i+1]}"[^>]*d="([^"]+)"`));if(pth)mainSeg.push(pth[1])}
+const tokPath=mainSeg.map((s,i)=>i?s.replace(/^M/,"L"):s).join("");
+if(!reduce&&tokPath)o+=`<circle r="4.5" fill="#eef0f2" opacity=".9"><animateMotion dur="${(mainSeg.length*0.9).toFixed(1)}s" repeatCount="indefinite" path="${tokPath}"/></circle>`;
+const last=w.main[w.main.length-1];
+w.n.forEach((n,i)=>{const p=P(n),you=n[1]==="Y",end=i===last;let s="";
+if(n[4])for(let k=n[4]-1;k>0;k--)s+=`<rect x="${p.x+k*5}" y="${p.y-k*5}" width="${NW}" height="${NH}" fill="#151b20" stroke="#283336"/>`;
+s+=`<rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" fill="${you?"#eef0f2":"#1a2127"}" stroke="${end?"#c26157":you?"#eef0f2":"#34424a"}"/>`;
+s+=`<text class="fit" x="${p.x+11}" y="${p.y+19}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="500" fill="${you?"#0f1f22":"#eef0f2"}">${esc(n[2])}</text>`;
+s+=`<text class="fit" x="${p.x+11}" y="${p.y+35}" font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="${you?"#3d4f53":"#a1a5a9"}">${esc(n[3])}</text>`;
+o+=`<g class="nd" style="--dl:${n[0]*110}ms">${s}</g>`});
+labels.forEach(l=>{const tw=l[2].length*6.6+10;o+=`<g class="el" style="--dl:${l[4]+300}ms"><rect x="${l[0]-tw/2}" y="${l[1]-11}" width="${tw}" height="15" fill="#080a0e"/><text x="${l[0]}" y="${l[1]}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="${l[3]==="b"?"#c26157":"#a1a5a9"}">${esc(l[2])}</text></g>`});
+wfSvg.setAttribute("viewBox",`0 0 ${SW} ${SH}`);wfSvg.setAttribute("width",SW);wfSvg.setAttribute("height",SH);
+wfSvg.setAttribute("aria-label",`${w.t} workflow: `+w.main.map(i=>w.n[i][2]).join(", then "));
+wfSvg.innerHTML=o;
+wfSvg.querySelectorAll(".eg").forEach(p=>{p.style.setProperty("--len",Math.ceil(p.getTotalLength()))});
+wfSvg.querySelectorAll("text.fit").forEach(t=>{if(t.getComputedTextLength()>NW-20){t.setAttribute("textLength",NW-20);t.setAttribute("lengthAdjust","spacingAndGlyphs")}});
+wfBox.classList.remove("go");
+if(anim){wfBox.classList.remove("now");void wfBox.offsetWidth;requestAnimationFrame(()=>wfBox.classList.add("go"))}
+else{wfBox.classList.add("now","go");requestAnimationFrame(()=>wfBox.classList.remove("now"))}
+const notes={};w.e.forEach(e=>{if(e[3]==="b")(notes[e[0]]=notes[e[0]]||[]).push(`back to ${w.n[e[1]][2]} on ${e[2]}`)});
+const heads={};w.e.forEach(e=>{if(e[2]&&e[3]!=="b"&&w.n[e[1]][0]-w.n[e[0]][0]===1&&(e[2]==="DROP"||e[2]==="CONTINUE"))heads[e[1]]=e[2]});
+document.getElementById("wfl").innerHTML=`<ol>${w.n.map((n,i)=>`<li><span class="ln">[ ${LANES[n[1]]} ]</span>${heads[i]?`<span class="br">if ${esc(heads[i])}:</span>`:""}<b>${esc(n[2])}</b><code>${esc(n[3])}</code>${(notes[i]||[]).map(x=>`<span class="lp">loop: ${esc(x)}</span>`).join("")}</li>`).join("")}</ol>`;
+const D=w.d;
+document.getElementById("wfd").innerHTML=`<div class="card"><div class="vis"><div class="term"><span class="lbl">prompt</span><pre>${esc(D[0])}</pre><button class="cp" type="button">Copy</button></div></div><div class="ft"><span class="tag">[ Prompt ]</span><span class="ar">&rarr;</span></div></div>
+<div class="card"><div class="body"><dl class="kv"><dt>PROFILE</dt><dd>${esc(D[1])}</dd><dt>GRANT</dt><dd>${esc(D[2])}</dd><dt>ROLES</dt><dd><div class="rl" style="margin:0">${D[3].map(r=>`<code>${esc(r)}</code>`).join("")}</div></dd></dl></div><div class="ft"><span class="tag">[ Runs As ]</span><span class="ar">&rarr;</span></div></div>
+<div class="card"><div class="body"><h3>You get</h3><p>${esc(D[4])}</p></div><div class="ft"><span class="tag">[ Outcome ]</span><span class="ar">&rarr;</span></div></div>`;
+}
+let wfSeen=false;
+wt.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=+b.dataset.i;wt.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));drawWF(wfSeen)});
+drawWF(false);wfBox.classList.remove("go");
+const wfIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){wfSeen=true;drawWF(true);wfIO.disconnect()}},{threshold:.25});wfIO.observe(wfBox);
+let wfW=wfBox.clientWidth;new ResizeObserver(()=>{if(Math.abs(wfBox.clientWidth-wfW)>4){wfW=wfBox.clientWidth;drawWF(false)}}).observe(wfBox);
+NS.init();
+}
+</script>
+</body>
+</html>

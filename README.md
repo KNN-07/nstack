@@ -30,6 +30,9 @@ Both assume the code already exists. For starting from nothing, nstack adds two 
 
 **Guide:** [knn-07.github.io/nstack](https://knn-07.github.io/nstack/) explains how to prompt it, the modes, the grants, the profiles, and every skill, one page each.
 
+<p align="center"><a href="https://knn-07.github.io/nstack/#video"><img src="docs/media/nstack-launch-thumb.jpg" alt="Watch the nstack launch video (56 seconds)" width="720"></a></p>
+<p align="center"><a href="https://knn-07.github.io/nstack/#video">Watch the launch video</a>: nstack in one minute, with voiceover and captions.</p>
+
 ## Install
 
 macOS or Linux:

@@ -127,6 +127,10 @@ tr:last-child td{border-bottom:0}
 .marq .tr{display:flex;width:max-content;animation:marquee 60s linear infinite}
 .marq .tr div{display:flex;gap:10px;padding-right:10px}
 .marq code{font-size:13px;color:var(--sec);border:1px solid var(--rule);background:var(--surface);padding:6px 12px;white-space:nowrap}
+.vid{padding:24px;border-bottom:1px solid var(--rule);background:linear-gradient(180deg,transparent,rgba(15,31,34,.35))}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--rule)}
+.vid video::cue{font-family:var(--sans);background:rgba(8,10,14,.82);color:var(--ink)}
+@media(max-width:700px){.vid{padding:14px}}
 .sk .card .body{padding:18px 18px 18px}
 .sk code{color:var(--ink);font-size:14px}
 .sk p{margin-top:6px;font-size:14px;line-height:21px}

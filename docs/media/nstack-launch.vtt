@@ -1,0 +1,54 @@
+WEBVTT
+
+1
+00:02.000 --> 00:03.040
+Meet nstack.
+
+2
+00:04.800 --> 00:08.550
+Agents write code in seconds. Proving it works is the hard part.
+
+3
+00:08.600 --> 00:11.850
+Rigorous agent work, from first read to merged PR.
+
+4
+00:11.900 --> 00:15.432
+Give it one prompt: what you want, and how you'll know it's done.
+
+5
+00:15.432 --> 00:21.275
+It picks a playbook, reproduces the bug, proves the fix, gets it reviewed, and opens the pull request.
+
+6
+00:21.800 --> 00:23.513
+Every task rides the same line.
+
+7
+00:23.513 --> 00:28.509
+Nine stations, from route to land, and nstack runs each skill when its step comes up.
+
+8
+00:30.300 --> 00:31.640
+You grant the autonomy.
+
+9
+00:31.640 --> 00:35.845
+It scales the rigor: from a single proof, to a full review council.
+
+10
+00:36.900 --> 00:41.703
+One set of skills for Claude Code, Codex, Cursor, and T3 Code.
+
+11
+00:41.900 --> 00:46.785
+Three ways in: change the code you have, start something new, or sprint to a demo.
+
+12
+00:47.100 --> 00:50.598
+Thirty-seven skills. Twelve playbooks. One pipeline.
+
+13
+00:50.900 --> 00:54.490
+nstack. Rigorous agent work. Install it today.
+

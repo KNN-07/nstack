@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="nstack: agent skills from first read to merged PR">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#11171b" stroke-width="1"/></pattern></defs>
+<rect width="1200" height="630" fill="#080a0e"/>
+<rect x="40" y="0" width="1120" height="630" fill="url(#g)"/>
+<g stroke="#283336" stroke-width="1.5"><path d="M40 0V630M1160 0V630M40 80H1160M40 540H1160"/></g>
+<rect x="41" y="1" width="1118" height="78" fill="#1a2127"/>
+<text x="80" y="48" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="20" font-weight="500" letter-spacing="1.2" fill="#c26157">[ Harness-Agnostic Agent Skills ]</text>
+<text x="1120" y="48" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="19" fill="#a1a5a9">Claude Code · Codex · Cursor · T3 Code</text>
+<g transform="translate(80 204) scale(6)"><path d="M1.5 15V1.5h2.8l7.6 9.6V1.5h2.6" fill="none" stroke="#eef0f2" stroke-width="2.2" stroke-linejoin="round"/><rect x="17" y="11" width="5.5" height="4" fill="#c26157"/></g>
+<text x="240" y="290" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="120" font-weight="500" letter-spacing="-4" fill="#eef0f2">nstack</text>
+<text x="80" y="400" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="42" letter-spacing="-1" fill="#c0c6cc">Rigorous agent work,</text>
+<text x="80" y="456" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="42" letter-spacing="-1" fill="#c0c6cc">from first read to merged PR.</text>
+<text x="80" y="594" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" fill="#a1a5a9">[ <tspan fill="#c26157">28</tspan> skills, <tspan fill="#c26157">12</tspan> playbooks, <tspan fill="#c26157">4</tspan> profiles, MIT ]</text>
+<text x="1120" y="594" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" fill="#a1a5a9">route › design › build › prove › review › PR › land</text>
+</svg>
